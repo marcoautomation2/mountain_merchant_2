@@ -97,7 +97,7 @@ export class Merchant extends Body{
   take(l,T){ const hand=this.tree; l.state='planted'; l.swing=null; l.aim=null; l.rest=0; l.q=T.q; l.n=T.n; l.mat=T.mat; l.offer=T.offer||null; const w=T.k!==undefined?this.strands.on(T.k,T.t):T.p; const pole=T.k===undefined&&T.mat==='bark'?this.soup.poles.find(([a,b,r1,r2])=>{ const e=sub(b,a),t=clamp(dot(sub(w,a),e)/dot(e,e),0,1); return Math.abs(dist(w,lerp(a,b,t))-mix(r1,r2,t))<0.04; }):null,run=pole&&sub(pole[1],pole[0]); l.grip={k:T.k,t:T.t,pole,at:pole?clamp(dot(sub(w,pole[0]),run)/dot(run,run),0,1):0,p:w.slice(),local:hand.inner(l.end,sub(w,hand.joint(l.end)))}; this.events.push({kind:'grab',l}); }
   reflex(){
     const feet=this.feet.filter(l=>l.state==='planted'&&l.firm>0.3); this.air=this.limbs.some(l=>!l.hand&&l.load>30)||this.hands.some(l=>l.grip)||this.butt>100||this.knees>100?0:this.air+1/120;
-    if (feet.length<2 || this.hands.some(l=>l.grip&&l.q>0.5) || this.limbs.some(l=>l.swing||l.cmd) || this.sat || this.low>0.4 || this.feet.some(l=>l.press!==null)){ return; }
+    if (feet.length<2 || this.butt>50 || this.knees>50 || this.hands.some(l=>l.grip&&l.q>0.5) || this.limbs.some(l=>l.swing||l.cmd) || this.sat || this.low>0.4 || this.feet.some(l=>l.press!==null)){ return; }
     const x=mad(this.c,this.v,0.32),a=flat(feet[0].at),b=flat(feet[1].at),e=sub(b,a),t=clamp(dot(sub(flat(x),a),e)/(dot(e,e)+1e-6),0,1),off=sub(flat(x),mad(a,e,t)); if (len(off)<0.2){ return; }
     const l=dist(flat(x),a)>dist(flat(x),b)?feet[0]:feet[1],g=add(flat(x),mad(mul(norm(off),0.12),right(this.turnTo),l.side*0.06)),k=this.footing(l,g[0],g[2],l.at[1],0.2); if (k){ l.cmd={to:k,pace:1.25,t:this.t}; this.stumbles=(this.stumbles||0)+1; }
   }

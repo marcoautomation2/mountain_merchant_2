@@ -49,7 +49,7 @@ export class Body{
     this.part=k; if (k===0){ this.warm.clear(); for (const l of this.limbs){ if (l.grip){ l.grip.push=null; } } } this.slack=clamp((this.slack||0)+(k<0.05?0.15:-0.03),0,0.97); this.lost=(this.lost||0)+(1-k)*h; [this.touch,this.next]=[this.next,this.touch]; this.sense(); const hit=len(sub(this.v,before)); this.worst=Math.max(this.worst,hit>1.2?hit:0); this.hit=hit;
   }
   aside(h){ const S=this.strands,N=this.next; for (let k=0;k<4 && N.min<1e-5 && N.worst[0]===3;k++){ for (let i=0;i<N.n;i++){ const c=N.list[i]; if (c.kind!==3||c.d+N.soft>2e-4){ continue; } const q=S.segs[c.cap],a=S.m[q.a]?1-c.s:0,b=S.m[q.b]?c.s:0,far=(4e-4-N.soft-c.d)/(a*a+b*b+1e-3); [c.nx,c.ny,c.nz].forEach((n,j)=>{ S.p[q.a*3+j]+=n*far*a; S.p[q.b*3+j]+=n*far*b; }); } this.look(N,h); } }
-  stay(keep){ const S=this.strands,a=this.touch.low,b=this.next.low; let any=false; for (const s of S.live){ if (s.kind!=='rope'){ continue; } for (let k=s.seg;k<s.seg+s.n-1;k++){ const q=S.segs[k]; if (b[k]>=-q.r*0.5 || b[k]>=(a[k]??1)-1e-7){ continue; } any=true; for (const i of [q.a,q.b]){ for (let j=i*3;j<i*3+3;j++){ S.p[j]=keep[j]; S.U[j]=0; } } } } return any; }
+  stay(keep){ const S=this.strands,a=this.touch.low,b=this.next.low; let any=false; for (const s of S.live){ if (s.kind!=='rope'){ continue; } for (let k=s.seg;k<s.seg+s.n-1;k++){ const q=S.segs[k]; if (b[k]>=-q.r*0.5 || b[k]>=a[k]-1e-7){ continue; } any=true; for (const i of [q.a,q.b]){ for (let j=i*3;j<i*3+3;j++){ S.p[j]=keep[j]; S.U[j]=0; } } } } return any; }
   contacts(h){
     const {tree:T,sys,touch,soup,strands:S}=this,out=[],fresh=this.warm; const all=touch.list.slice(0,touch.n).sort((a,b)=>a.d-b.d),count=new Map();
     for (const c of all){

@@ -1,9 +1,9 @@
 const w=new Float64Array(3);
 export class Touch{
-  constructor(){ this.n=0; this.list=[]; this.min=1; this.soft=0; this.low=[]; this.found=new Int32Array(20000); }
+  constructor(){ this.n=0; this.list=[]; this.min=1; this.soft=0; this.low=new Float64Array(5000).fill(1); this.found=new Int32Array(20000); }
   clear(){ this.n=0; this.min=1; this.low.fill(1); }
   add(d,cap,s,other,so,nx,ny,nz,px,py,pz,mat,key,kind){
-    if (kind===2){ if (!(d>=this.low[cap])){ this.low[cap]=d; } } else if (d+(kind===3?this.soft:0)<this.min){ this.min=d+(kind===3?this.soft:0); this.worst=[kind,cap,other]; }
+    if (kind===2){ if (d<this.low[cap]){ this.low[cap]=d; } } else if (d+(kind===3?this.soft:0)<this.min){ this.min=d+(kind===3?this.soft:0); this.worst=[kind,cap,other]; }
     const c=this.list[this.n]??={}; this.n++; c.d=d; c.cap=cap; c.s=s; c.other=other; c.so=so; c.nx=nx; c.ny=ny; c.nz=nz; c.px=px; c.py=py; c.pz=pz; c.mat=mat; c.key=key; c.kind=kind;
   }
   end(soup,t,cap,s,x,y,z,r,reach,kind){

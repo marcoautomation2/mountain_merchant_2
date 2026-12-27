@@ -1,8 +1,8 @@
 import {tune,names} from './merchant.js';
-export const kept=10,plain=['t','view','limbs','yaw','low','stretch','sat','vd','last','lastPress','beat','air','face','pose','turnTo','open','goal','falls','stumbles','worst','stood','tuck','leap','lying','butt','knees'],f=v=>v.toFixed(2);
+export const kept=10,plain=['t','view','limbs','yaw','low','stretch','sat','vd','last','lastPress','beat','air','face','pose','turnTo','open','goal','falls','stumbles','worst','stood','tuck','leap','lying','butt','knees','slack'],f=v=>v.toFixed(2);
 export const photo=(b,n)=>{ const S=b.strands,T=b.tree; return JSON.stringify({n,tune,body:Object.fromEntries(plain.map(k=>[k,b[k]])),tree:T.save(),V:Array.from(T.V),W:Array.from(T.W),warm:[...b.warm],strands:S.all.filter(s=>s.awake>0).map(s=>({id:s.id,awake:s.awake,p:Array.from(S.p.slice(s.first*3,(s.first+s.n)*3)),v:Array.from(S.v.slice(s.first*3,(s.first+s.n)*3)),pull:S.segs.slice(s.seg,s.seg+s.n-1).map(q=>q.pull||0)}))}); };
 export const show=(b,text)=>{
-  const s=JSON.parse(text),S=b.strands,T=b.tree; Object.assign(tune,s.tune); for (const k of plain){ delete b[k]; } Object.assign(b,s.body); T.load(s.tree); T.V.set(s.V); T.W.set(s.W); b.warm=new Map(s.warm); S.p.set(S.start); S.v.fill(0); for (const q of S.all){ q.awake=0; } for (const q of S.segs){ q.pull=0; }
+  const s=JSON.parse(text),S=b.strands,T=b.tree; Object.assign(tune,s.tune); for (const k of plain){ delete b[k]; } Object.assign(b,s.body); for (const l of b.limbs){ if (l.leaving){ l.leaving=S.all[l.leaving.id]; } } T.load(s.tree); T.V.set(s.V); T.W.set(s.W); b.warm=new Map(s.warm); S.p.set(S.start); S.v.fill(0); for (const q of S.all){ q.awake=0; } for (const q of S.segs){ q.pull=0; }
   for (const q of s.strands){ const a=S.all[q.id]; a.awake=q.awake; S.p.set(q.p,a.first*3); S.v.set(q.v,a.first*3); q.pull.forEach((v,i)=>{ S.segs[a.seg+i].pull=v; }); } b.sense(); S.live=S.all.filter(q=>q.awake>0); b.look(b.touch,1/120); b.events=[]; return s.n;
 };
 export class Record{
