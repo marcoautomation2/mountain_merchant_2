@@ -70,7 +70,7 @@ export class Merchant extends Body{
     const level=this.feet.filter(f=>f.state==='planted'&&f.firm>0.3&&f.n[1]>0.8).length,away=dot(sub(this.goal,this.pelvis),sub(p,s))<0; g.ache=e>reach-0.1&&(level&&away)||e>reach+0.03?(g.ache||0)+dt:0; if (g.ache>0.3){ this.drop(l); }
   }
   launch(l){
-    const other=this.limbs[l.i^1],c=l.cmd; if (!l.hand && !this.sat && !(other.state==='planted'&&other.firm>0.3) && !this.hands.some(h=>h.grip)){ if (this.t-c.t>0.8){ l.cmd=null; } return; }
+    const other=this.limbs[l.i^1],c=l.cmd; if (!l.hand && !this.sat && l.firm>0.3 && !(other.state==='planted'&&(other.firm>0.3||this.t-c.t>0.35)) && !this.hands.some(h=>h.grip)){ if (this.t-c.t>0.8){ l.cmd=null; } return; }
     l.cmd=null; l.grip=null; l.offer=null; const from=l.at.slice(),d=dist(from,c.to.p); let lift=(l.hand?0.06:0.05)+0.05*Math.min(1,d)+0.22*Math.abs(c.to.p[1]-from[1]);
     if (!l.hand){ for (let k=1;k<6;k++){ const q=lerp(from,c.to.p,k/6),h=this.soup.supports(q[0],q[2]).filter(h=>h.y<Math.max(from[1],c.to.p[1])+0.35).at(-1); if (h){ lift=Math.max(lift,(h.y+0.07-q[1])/Math.sin(Math.PI*k/6)); } } }
     l.state='swing'; l.swing={from,to:c.to,u:0,T:clamp(l.hand?0.16+0.35*d:0.16+0.14*d,0.18,0.6)/c.pace,lift:Math.min(lift,0.5),lead:c.pace<1?0.55:0.67,q0:this.tree.world[l.end]}; if (!l.hand){ this.sat=false; this.stance=other; }
@@ -79,7 +79,7 @@ export class Merchant extends Body{
     const w=l.swing,T=w.to; w.u+=dt/w.T; if (T.k!==undefined){ T.p=mad(this.strands.on(T.k,T.t),T.n,this.strands.segs[T.k].r); } const u=Math.min(w.u,1),s=u*u*(3-2*u),ds=w.u<1?6*u*(1-u)/w.T:0;
     if (l.hand){
       const goal=mad(T.p,T.n,0.028+0.05*(1-u)); l.aim={p:mad(lerp(w.from,goal,s),this.inward(l),Math.sin(Math.PI*u)*w.lift),v:mul(sub(goal,w.from),ds),q:palmFrame(l.side,T.n,this.armward(l,T.p))};
-      if (T.hold && w.u>0.6 && dist(l.at,T.p)<0.062){ this.take(l,T); return; } if (w.u>1.7){ if (T.hold){ this.drop(l); } else { l.state='free'; l.swing=null; l.rest=this.t+1.2; l.aim={...l.aim,v:[0,0,0]}; } } return;
+      if (T.hold && w.u>0.6 && dist(l.at,T.p)<0.062){ this.take(l,T); return; } if (w.u>1.05){ const k=this.handhold(l,l.at,0.1); if (k.hold && k.q>0.6 && dist(k.p,l.at)<0.085){ this.take(l,k); return; } } if (w.u>1.7){ if (T.hold){ this.drop(l); } else { l.state='free'; l.swing=null; l.rest=this.t+1.2; l.aim={...l.aim,v:[0,0,0]}; } } return;
     }
     const arc=Math.sin(Math.PI*u)*w.lift,back=this.inward(l),goal=mad(T.p,T.n,-0.01),p=add(lerp(w.from,goal,s),mul(right(this.turnTo),l.side*0.035*Math.sin(Math.PI*u))); l.aim={p:mad(p,back,arc),v:mad(mul(sub(goal,w.from),ds),back,w.u<1?Math.cos(Math.PI*u)*Math.PI/w.T*w.lift:0),q:soleFrame(norm(lerp(up,T.n,s)),T.fwd)};
     if (w.u>0.75 && l.load>40 || w.u>1.6){ l.state='planted'; l.swing=null; l.aim=null; l.spot={p:l.at.slice(),q:soleFrame(T.n,T.fwd)}; l.q=T.q; l.fwd=T.fwd; l.n=T.n; l.landed=this.t; }
@@ -95,7 +95,7 @@ export class Merchant extends Body{
   }
   wish(dt){
     const T=this.tree,P=this.pelvis,feet=this.feet,on=feet.filter(l=>l.state==='planted'),grips=this.hands.filter(l=>l.grip),step=feet.find(l=>l.swing); let w=0,at=[0,0,0]; const put=(p,k)=>{ at=mad(at,p,k); w+=k; };
-    for (const l of on){ put(l.at,step?1-0.62*smooth(0,1,step.swing.u):l.landed>this.t-0.45&&this.landing!==false?1.6:1); } if (step){ put(step.swing.to.p,0.62*smooth(0,1,step.swing.u)); }
+    for (const l of on){ put(l.at,l.cmd&&!step?0.12:step?1-0.62*smooth(0,1,step.swing.u):l.landed>this.t-0.45&&this.landing!==false?1.6:1); } if (step){ put(step.swing.to.p,0.62*smooth(0,1,step.swing.u)); }
     let goal; if (w){ at=mul(at,1/w); const lag=sub(flat(this.c),flat(P)); goal=sub(at,lag); } else if (grips.length){ goal=mad(mul(grips.reduce((a,l)=>add(a,this.spot(l.grip)),[0,0,0]),1/grips.length),up,-1.2); } else { goal=P.slice(); }
     const L=mix(this.stretch,0.12,this.low); let y=1e9; for (const l of [...on,...(step&&step.swing.u>0.35?[{side:step.side,at:step.swing.to.p}]:[])]){ const d=Math.hypot(l.at[0]-goal[0]-right(this.turnTo)[0]*l.side*size.hipSide,l.at[2]-goal[2]-right(this.turnTo)[2]*l.side*size.hipSide); y=Math.min(y,l.at[1]+Math.sqrt(Math.max(0.05,(L+0.02)**2-Math.min(d,0.75)**2))); }
     goal[1]=y<1e9?y:grips.length?goal[1]:P[1];
