@@ -1,0 +1,44 @@
+const w=new Float64Array(3);
+export class Touch{
+  constructor(){ this.n=0; this.list=[]; this.min=1; this.found=new Int32Array(20000); }
+  clear(){ this.n=0; this.min=1; }
+  add(d,cap,s,other,so,nx,ny,nz,px,py,pz,mat,key,kind){
+    if (d<this.min){ this.min=d; this.worst=[kind,cap,other]; }
+    const c=this.list[this.n]??={}; this.n++; c.d=d; c.cap=cap; c.s=s; c.other=other; c.so=so; c.nx=nx; c.ny=ny; c.nz=nz; c.px=px; c.py=py; c.pz=pz; c.mat=mat; c.key=key; c.kind=kind;
+  }
+  end(soup,t,cap,s,x,y,z,r,reach,kind){
+    const P=soup.pos,i=t*9,ax=P[i],ay=P[i+1],az=P[i+2],bx=P[i+3],by=P[i+4],bz=P[i+5],cx=P[i+6],cy=P[i+7],cz=P[i+8];
+    const abx=bx-ax,aby=by-ay,abz=bz-az,acx=cx-ax,acy=cy-ay,acz=cz-az,apx=x-ax,apy=y-ay,apz=z-az,d1=abx*apx+aby*apy+abz*apz,d2=acx*apx+acy*apy+acz*apz; let qx,qy,qz,e=-1,f=-1;
+    const bpx=x-bx,bpy=y-by,bpz=z-bz,d3=abx*bpx+aby*bpy+abz*bpz,d4=acx*bpx+acy*bpy+acz*bpz,cpx=x-cx,cpy=y-cy,cpz=z-cz,d5=abx*cpx+aby*cpy+abz*cpz,d6=acx*cpx+acy*cpy+acz*cpz,vc=d1*d4-d3*d2,vb=d5*d2-d1*d6,va=d3*d6-d5*d4;
+    if (d1<=0 && d2<=0){ qx=ax; qy=ay; qz=az; e=0; f=2; } else if (d3>=0 && d4<=d3){ qx=bx; qy=by; qz=bz; e=0; f=1; } else if (d6>=0 && d5<=d6){ qx=cx; qy=cy; qz=cz; e=1; f=2; }
+    else if (vc<=0 && d1>=0 && d3<=0){ const k=d1/(d1-d3); qx=ax+abx*k; qy=ay+aby*k; qz=az+abz*k; e=0; } else if (vb<=0 && d2>=0 && d6<=0){ const k=d2/(d2-d6); qx=ax+acx*k; qy=ay+acy*k; qz=az+acz*k; e=2; }
+    else if (va<=0 && d4>=d3 && d5>=d6){ const k=(d4-d3)/((d4-d3)+(d5-d6)); qx=bx+(cx-bx)*k; qy=by+(cy-by)*k; qz=bz+(cz-bz)*k; e=1; } else { const k=1/(va+vb+vc),v=vb*k,u=vc*k; qx=ax+abx*v+acx*u; qy=ay+aby*v+acy*u; qz=az+abz*v+acz*u; }
+    const nx=x-qx,ny=y-qy,nz=z-qz,l=Math.sqrt(nx*nx+ny*ny+nz*nz); if (l-r>reach || l<1e-9){ return; }
+    if (e<0){ const N=soup.normal,k=t*3; if (nx*N[k]+ny*N[k+1]+nz*N[k+2]<0){ return; } }
+    for (const g of [e,f]){ if (g>=0 && soup.joined[t*3+g]){ const M=soup.mate,k=t*9+g*3; if (nx*M[k]+ny*M[k+1]+nz*M[k+2]>1e-7*l){ return; } } }
+    this.add(l-r,cap,s,-1,0,nx/l,ny/l,nz/l,qx,qy,qz,t,(kind*256+cap)*4194304+t*3+(s>0.5?1:0),kind);
+  }
+  side(soup,t,cap,E,o,r,reach,kind){
+    const P=soup.pos; for (let g=0;g<3;g++){ if (soup.joined[t*3+g]===2){ continue; }
+      const i=t*9+g*3,j=t*9+(g+1)%3*3; if (P[i]*7+P[i+1]*3+P[i+2]>P[j]*7+P[j+1]*3+P[j+2] && soup.joined[t*3+g]){ continue; }
+      const l=pair(E[o],E[o+1],E[o+2],E[o+3],E[o+4],E[o+5],P[i],P[i+1],P[i+2],P[j],P[j+1],P[j+2]); if (l-r>reach || w[0]<=0.001 || w[0]>=0.999 || w[1]<=0 || w[1]>=1 || l<1e-9){ continue; }
+      const s=w[0],k=w[1],qx=P[i]+(P[j]-P[i])*k,qy=P[i+1]+(P[j+1]-P[i+1])*k,qz=P[i+2]+(P[j+2]-P[i+2])*k,nx=(E[o]+(E[o+3]-E[o])*s-qx)/l,ny=(E[o+1]+(E[o+4]-E[o+1])*s-qy)/l,nz=(E[o+2]+(E[o+5]-E[o+2])*s-qz)/l;
+      if (nx*soup.normal[t*3]+ny*soup.normal[t*3+1]+nz*soup.normal[t*3+2]<-0.02){ continue; } this.add(l-r,cap,s,-1,0,nx,ny,nz,qx,qy,qz,t,(kind*256+cap)*4194304+t*3+2,kind);
+    }
+  }
+  world(soup,cap,E,o,r,reach,kind){
+    const m=r+reach,n=soup.gather(Math.min(E[o],E[o+3])-m,Math.min(E[o+1],E[o+4])-m,Math.min(E[o+2],E[o+5])-m,Math.max(E[o],E[o+3])+m,Math.max(E[o+1],E[o+4])+m,Math.max(E[o+2],E[o+5])+m,this.found);
+    for (let i=0;i<n;i++){ const t=this.found[i]; this.end(soup,t,cap,0,E[o],E[o+1],E[o+2],r,reach,kind); this.end(soup,t,cap,1,E[o+3],E[o+4],E[o+5],r,reach,kind); this.side(soup,t,cap,E,o,r,reach,kind); }
+  }
+  both(a,A,i,ra,b,B,j,rb,reach,kind){
+    const l=pair(A[i],A[i+1],A[i+2],A[i+3],A[i+4],A[i+5],B[j],B[j+1],B[j+2],B[j+3],B[j+4],B[j+5]); if (l-ra-rb>reach){ return; }
+    const s=w[0],t=w[1],qx=B[j]+(B[j+3]-B[j])*t,qy=B[j+1]+(B[j+4]-B[j+1])*t,qz=B[j+2]+(B[j+5]-B[j+2])*t,nx=(A[i]+(A[i+3]-A[i])*s-qx)/l,ny=(A[i+1]+(A[i+4]-A[i+1])*s-qy)/l,nz=(A[i+2]+(A[i+5]-A[i+2])*s-qz)/l;
+    this.add(l-ra-rb,a,s,b,t,nx,ny,nz,qx+nx*rb,qy+ny*rb,qz+nz*rb,'body',(kind*256+a)*4194304+b,kind);
+  }
+}
+export const share=w;
+export const pair=(ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz)=>{
+  const ux=bx-ax,uy=by-ay,uz=bz-az,vx=dx-cx,vy=dy-cy,vz=dz-cz,rx=ax-cx,ry=ay-cy,rz=az-cz,a=ux*ux+uy*uy+uz*uz,e=vx*vx+vy*vy+vz*vz,f=vx*rx+vy*ry+vz*rz,c=ux*rx+uy*ry+uz*rz,b=ux*vx+uy*vy+uz*vz,den=a*e-b*b;
+  let s=den>1e-12*a*e?(b*f-c*e)/den:0.5; s=s<0?0:s>1?1:s; let t=(b*s+f)/e; if (t<0){ t=0; s=-c/a; } else if (t>1){ t=1; s=(b-c)/a; } s=s<0?0:s>1?1:s; w[0]=s; w[1]=t;
+  return Math.sqrt((rx+ux*s-vx*t)**2+(ry+uy*s-vy*t)**2+(rz+uz*s-vz*t)**2);
+};

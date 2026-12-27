@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mountain merchant 2</title>
+<meta name="claude:search" content="A first person 3D walking and climbing game prototype. You are a poor merchant in 1600 with a heavy backpack, crossing a rough mountain trail between two villages. Two keys place the feet and the two mouse buttons place the hands; pressed together they sit, crawl, jump or haul up; villagers show a picture bubble of the exchange they want and a handshake closes the deal; a ghost hand or foot shows where each will land. Painted mountain scenery, tube-built body, force overlay. A walking simulator about footing.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6eddb;--dark:#1d1712;--red:#a5321f;--line:#f6eddb55}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;overflow:hidden;background:#8c948f;color:var(--ink);font:500 16px/1.4 "Alegreya Sans",Verdana,sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+h1,h2{font:400 46px/1.05 "IM Fell English",Georgia,serif;margin:0}h2{font-size:23px}
+button{font:inherit;color:var(--ink);background:#3a2c20;border:1px solid var(--line);border-radius:3px;padding:9px 13px;min-height:44px;cursor:pointer}button:hover{background:#523c2a}:focus-visible{outline:3px solid #ffd75e;outline-offset:2px}
+#menu,#loading{position:fixed;inset:0 auto 0 0;width:min(460px,100%);overflow:auto;background:#1d1712ee;padding:28px clamp(16px,5vw,34px)}
+#menu>*+*{margin-top:15px}#play{background:var(--red);font-size:20px;font-weight:700;width:100%}#play:hover{background:#c04029}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 13px;margin-bottom:0}dt{font-weight:700;white-space:nowrap}dd{margin:0}kbd{font:700 15px "Alegreya Sans",sans-serif;border:1px solid var(--line);border-radius:3px;padding:1px 7px;background:#3a2c20}
+#maps [aria-pressed=true]{border-color:#ffd75e;background:#6b4a2c}textarea{width:100%;height:120px;font:13px monospace;background:#120e0b;color:var(--ink);border:1px solid var(--line)}#places,#maps{display:flex;flex-wrap:wrap;gap:7px}label{display:grid;grid-template-columns:1fr auto;gap:2px 10px}input{grid-column:1/3;width:100%;accent-color:#d9593f;height:26px}
+.play{display:none}.playing .play{display:block}.playing #menu{display:none}
+#dot{position:fixed;left:50%;top:32%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009;pointer-events:none}
+#pads{position:fixed;right:16px;bottom:18px;width:206px}.playing #pads{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pads button{position:relative;overflow:hidden;background:#1d1712aa;padding:3px 6px;line-height:1.15;user-select:none;touch-action:none}#pads b{font-size:17px;display:block;white-space:nowrap}#pads span{font-size:13px}
+#pads button::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(100%*var(--load,0));background:#ff8a4d}
+#pads [data-s=planted]{border-color:#8ff0c0}#pads [data-s=aim]{background:#a5321fdd;border-color:#fff}#pads [data-s=swing]{border-color:#ffd75e}#pads [data-s=free]{opacity:.72}
+#purse{position:fixed;left:16px;bottom:18px;background:#1d1712aa;padding:7px 12px;border-radius:3px}#purse b{font-size:19px}#goods{font-size:14px}
+#map{position:fixed;right:16px;top:16px;height:min(62vh,600px);border:2px solid #3a2716;border-radius:3px;opacity:.95;pointer-events:none}#pads [data-s=planted] span{color:#8ff0c0}
+#note{position:fixed;left:0;right:0;bottom:21%;text-align:center;font:400 25px "IM Fell English",Georgia,serif;text-shadow:0 1px 5px #000;pointer-events:none}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+@media(max-width:560px){#purse{bottom:auto;top:14px;left:14px}#pads{bottom:26px}h1{font-size:36px}}
+#side{display:none;position:fixed;left:14px;top:14px;width:clamp(128px,21vw,270px);height:min(calc(clamp(128px,21vw,270px)*1.2),46vh);box-sizing:border-box;border:1px solid rgba(20,18,14,.75);border-radius:4px;pointer-events:none;z-index:2}.playing.aside #side{display:block}
+</style></head><body>
+<canvas id="scene" tabindex="0" aria-label="Game view"></canvas><div id="veil"></div>
+<div id="dot" class="play"></div><div id="note" class="play" role="status"></div>
+<div id="side"></div><canvas id="map" class="play" width="750" height="900" hidden></canvas>
+<div id="pads" class="play"><button id="padq"><b>Left click</b><span>left arm</span></button><button id="pade"><b>Right click</b><span>right arm</span></button><button id="pada"><b>A</b><span>left foot</span></button><button id="padd"><b>D</b><span>right foot</span></button></div>
+<div id="loading"><h1>Mountain merchant 2</h1><p>Raising the mountains.</p></div>
+<main id="menu" hidden><h1>Mountain merchant 2</h1>
+<p>On the sky platform every path is one obstacle; the sloping ones come twice, going up and going down. Hold, look where the hand or foot should go, release to commit. A short press moves it back, a long one far ahead.</p>
+<button id="play">Walk</button>
+<dl><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>left foot, right foot</dd><dt><kbd>Left</kbd> <kbd>Right</kbd></dt><dd>mouse buttons: left arm, right arm. A hand grabs what it reaches: rock, thick grass, trunks, roots. A short press lets go.</dd><dt>Mouse</dt><dd>look. The dot is the target. Move a foot to turn further.</dd></dl>
+<h2>Pressed together</h2><dl><dt>Both feet</dt><dd>hold briefly to lower the stance: you keep walking low, with more grip on steep ground. Hold longer to sit. Tap to stand up.</dd><dt>Both feet, tap</dt><dd>while standing: jump towards the dot. From a lowered stance the jump is higher.</dd><dt>Both hands</dt><dd>grab the same place with both. When both already hold, hold the buttons to pull your head up to your hands; a tap lets go.</dd><dt>Hand and foot</dt><dd>step and reach</dd><dt>Both hands, one foot</dt><dd>haul up with a high step</dd></dl>
+<h2>Resting places</h2><p>Sit on a bench or a log with a banner to save your place: the banner turns red. After a hard fall you wake up there.</p>
+<h2>Walking</h2><p>Alternate A and D at a steady pace. A quarter to a third of a second each is a brisk walk; slower presses walk slower.</p>
+<h2>Steep ground</h2><p>Low branches, trunks, thick grass and roots can be held. A ring on the rock, a green cuff and the word "holding" mean that the hand has a grip. A hand that holds something also makes your feet slip less. On a narrow ledge the body turns to face the wall and the feet open sideways: lead with the hands, one after the other. The holding hands pull the body along the wall, and each foot follows. You can also move the leading foot, then bring the other foot next to it. On slanting ledges and scrambles, move one limb at a time and keep a hand on. On a vertical wall, get both hands on first, then look down for the next stone: the body leans back on straight arms, the knees open to the sides and the feet turn with the knees. To get over the top edge: hold both mouse buttons to pull up, press a foot to bring that foot onto a high stone, then move the hands forward on the ground, one after the other. The hips and the legs follow.</p><p>Around a trunk: hold it with one hand or with both, look past it on the side where you want to go, and walk. The hands slide around the trunk and both feet go to that side.</p><p>You can crawl. Belly down: lower the stance and put the hands on the slope ahead. Belly up: sit, tap a mouse button to put that hand on the ground behind you, then hold both feet to slide the hips back, or longer to slide forward, then move the feet.</p>
+<h2>Other keys</h2><dl><dt><kbd>V</kbd></dt><dd>small side view: right side, left side, off</dd><dt><kbd>C</kbd></dt><dd>see yourself from behind</dd><dt><kbd>F</kbd></dt><dd>show the forces</dd><dt><kbd>T</kbd></dt><dd>slow motion</dd><dt><kbd>R</kbd></dt><dd>back to the last resting place</dd><dt><kbd>M</kbd></dt><dd>map</dd><dt><kbd>P</kbd></dt><dd>copy the state: the body and the last ten seconds of keys, as a text to paste in the chat</dd><dt><kbd>Esc</kbd></dt><dd>this page</dd></dl>
+<p>Ghost colour: green is solid, yellow is partial, orange is poor.</p>
+<h2>Start from</h2><div id="places"></div>
+<h2>State</h2><p id="stated" role="status">Copy the present position as a text, or paste such a text here and load it.</p><textarea id="state" aria-label="State text" spellcheck="false"></textarea><div><button id="copy">Copy state</button> <button id="recall">Load state</button></div>
+<h2>Tuning</h2><label for="forgive">Forgiveness <output id="forgiveout"></output><input id="forgive" type="range" min="0" max="2" step="0.1"></label><label for="sweep">Ghost speed, metres each second <output id="sweepout"></output><input id="sweep" type="range" min="1" max="4" step="0.1"></label><label for="kg">Pack weight, kg <output id="kgout"></output><input id="kg" type="range" min="6" max="40" step="1"></label></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script><script type="module" src="game.js"></script></body></html>
