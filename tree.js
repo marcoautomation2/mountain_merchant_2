@@ -1,5 +1,6 @@
+import {hypot,sin,cos,atan2,acos} from './vec.js';
 export const size={thigh:0.46,shin:0.455,ankle:0.095,hipSide:0.1,shoulderSide:0.185,shoulderUp:0.47,upperArm:0.3,foreArm:0.27,palm:0.085};
-const deg=Math.PI/180,cone=(dir,angle,of=[0,-1,0])=>{ const l=Math.hypot(...dir); return {dir:dir.map(x=>x/l),angle:angle*deg,of}; };
+const deg=Math.PI/180,cone=(dir,angle,of=[0,-1,0])=>{ const l=hypot(...dir); return {dir:dir.map(x=>x/l),angle:angle*deg,of}; };
 const arm=s=>[
   {name:'upper',parent:2,at:[s*size.shoulderSide,0.18,0],mass:2.6,com:[0,-0.14,0],gyr:0.1,caps:[[[0,-0.03,0],[0,-0.3,0],0.044]],cones:[cone([0,0.25,1],42),cone([-s,0.1,0.75],48),cone([-s,1,0.2],25)],twist:[-1.7,1.7],rest:0.6},
   {name:'fore',hinge:1,at:[0,-size.upperArm,0],mass:1.5,com:[0,-0.13,0],gyr:0.08,caps:[[[0,0,0],[0,-0.25,0],0.036]],range:[0.06,2.6],rest:0.4},
@@ -29,8 +30,8 @@ export const selfPairs=caps.flatMap((a,i)=>caps.slice(i+1).map((b,k)=>[i,i+1+k])
 export const quat={
   mul:(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]],
   back:a=>[a[0],-a[1],-a[2],-a[3]],
-  exp:(x,y,z)=>{ const l=Math.sqrt(x*x+y*y+z*z),k=l<1e-9?0.5:Math.sin(l/2)/l; return [Math.cos(l/2),x*k,y*k,z*k]; },
-  log:q=>{ const s=q[0]<0?-1:1,l=Math.sqrt(q[1]*q[1]+q[2]*q[2]+q[3]*q[3]),k=l<1e-9?2*s:2*Math.atan2(l,Math.abs(q[0]))/l*s; return [q[1]*k,q[2]*k,q[3]*k]; },
+  exp:(x,y,z)=>{ const l=Math.sqrt(x*x+y*y+z*z),k=l<1e-9?0.5:sin(l/2)/l; return [cos(l/2),x*k,y*k,z*k]; },
+  log:q=>{ const s=q[0]<0?-1:1,l=Math.sqrt(q[1]*q[1]+q[2]*q[2]+q[3]*q[3]),k=l<1e-9?2*s:2*atan2(l,Math.abs(q[0]))/l*s; return [q[1]*k,q[2]*k,q[3]*k]; },
   unit:q=>{ const k=1/Math.sqrt(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3]); return [q[0]*k,q[1]*k,q[2]*k,q[3]*k]; },
   turn:(q,v)=>{ const [w,x,y,z]=q,a=2*(y*v[2]-z*v[1]),b=2*(z*v[0]-x*v[2]),c=2*(x*v[1]-y*v[0]); return [v[0]+w*a+y*c-z*b,v[1]+w*b+z*a-x*c,v[2]+w*c+x*b-y*a]; },
 };
@@ -47,7 +48,7 @@ export class Tree{
   place(){
     const {R,O,C,world,rel,axis,from,ends,pos}=this;
     for (let i=0;i<count;i++){
-      const l=links[i],p=l.parent,o=i*3; if (l.hinge){ const t=this.angle[i]*l.hinge/2; rel[i]=[Math.cos(t),Math.sin(t),0,0]; }
+      const l=links[i],p=l.parent,o=i*3; if (l.hinge){ const t=this.angle[i]*l.hinge/2; rel[i]=[cos(t),sin(t),0,0]; }
       if (p<0){ world[i]=rel[i]; O[0]=pos[0]; O[1]=pos[1]; O[2]=pos[2]; } else { world[i]=quat.unit(quat.mul(world[p],rel[i])); set(R,O,p,l.at,O,o); }
       const k=i*9; matrix(world[i],R,k); set(R,O,i,l.com,C,o); if (l.weld){ continue; }
       const e=l.dof*3; if (l.hinge){ axis[e]=R[k]*l.hinge; axis[e+1]=R[k+3]*l.hinge; axis[e+2]=R[k+6]*l.hinge; from[e]=O[o]; from[e+1]=O[o+1]; from[e+2]=O[o+2]; continue; }
@@ -59,9 +60,9 @@ export class Tree{
   dir(i,q){ const R=this.R,k=i*9,x=q[0],y=q[1],z=q[2]; return [R[k]*x+R[k+1]*y+R[k+2]*z,R[k+3]*x+R[k+4]*y+R[k+5]*z,R[k+6]*x+R[k+7]*y+R[k+8]*z]; }
   inner(i,v){ const R=this.R,k=i*9,x=v[0],y=v[1],z=v[2]; return [R[k]*x+R[k+3]*y+R[k+6]*z,R[k+1]*x+R[k+4]*y+R[k+7]*z,R[k+2]*x+R[k+5]*y+R[k+8]*z]; }
   bent(i){ return Math.min(1,Math.max(0,(1+this.inner(links[i].parent,this.dir(i,[0,-1,0]))[1])/0.7)); }
-  room(i){ const l=links[i]; if (l.hinge){ return l.range[1]-this.angle[i]; } const {w,low,high}=this.twist(i); return Math.min(w-low,high-w,...l.cones.map(c=>{ const a=this.dir(i,c.of),b=this.dir(l.parent,c.dir); return Math.acos(Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])))-c.angle; })); }
-  about(i){ const v=this.dir(i,[0,1,0]),t=links[i].name==='upper'||links[i].name==='thigh'?0.9:0,u=this.dir(links[i].parent,[0,Math.cos(t),Math.sin(t)]),k=1/Math.max(0.02,1+v[0]*u[0]+v[1]*u[1]+v[2]*u[2]); return v.map((x,a)=>(x+u[a])*k); }
-  twist(i){ const l=links[i],k=this.bent(i),q=l.name==='upper'||l.name==='thigh'?quat.mul(quat.exp(-0.9,0,0),this.rel[i]):this.rel[i],a=2*Math.atan2(q[2],q[0]),w=a-2*Math.PI*Math.round(a/(2*Math.PI)); return {w,k,low:l.twist[0]+l.more[0]*k,high:l.twist[1]+l.more[1]*k}; }
+  room(i){ const l=links[i]; if (l.hinge){ return l.range[1]-this.angle[i]; } const {w,low,high}=this.twist(i); return Math.min(w-low,high-w,...l.cones.map(c=>{ const a=this.dir(i,c.of),b=this.dir(l.parent,c.dir); return acos(Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])))-c.angle; })); }
+  about(i){ const v=this.dir(i,[0,1,0]),t=links[i].name==='upper'||links[i].name==='thigh'?0.9:0,u=this.dir(links[i].parent,[0,cos(t),sin(t)]),k=1/Math.max(0.02,1+v[0]*u[0]+v[1]*u[1]+v[2]*u[2]); return v.map((x,a)=>(x+u[a])*k); }
+  twist(i){ const l=links[i],k=this.bent(i),q=l.name==='upper'||l.name==='thigh'?quat.mul(quat.exp(-0.9,0,0),this.rel[i]):this.rel[i],a=2*atan2(q[2],q[0]),w=a-2*Math.PI*Math.round(a/(2*Math.PI)); return {w,k,low:l.twist[0]+l.more[0]*k,high:l.twist[1]+l.more[1]*k}; }
   joint(i){ return [this.O[i*3],this.O[i*3+1],this.O[i*3+2]]; }
   speed(i,p){ const {V,W,C}=this,o=i*3,x=p[0]-C[o],y=p[1]-C[o+1],z=p[2]-C[o+2]; return [V[o]+W[o+1]*z-W[o+2]*y,V[o+1]+W[o+2]*x-W[o]*z,V[o+2]+W[o]*y-W[o+1]*x]; }
   spin(i){ return [this.W[i*3],this.W[i*3+1],this.W[i*3+2]]; }

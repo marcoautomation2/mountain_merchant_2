@@ -1,10 +1,10 @@
-import {add,sub,mul,mad,dot,cross,len,dist,norm,flat,clamp,mix,smooth,limit,onPlane,up,yawOf,wrap} from './vec.js';
+import {add,sub,mul,mad,dot,cross,len,dist,norm,flat,clamp,mix,smooth,limit,onPlane,up,yawOf,wrap,atan2} from './vec.js';
 import {Tree,links,caps,selfPairs,part,size,quat,dofs as nd} from './tree.js';
 import {Touch} from './contact.js';
 const palmOut=0.028,reachMost=size.upperArm+size.foreArm+size.palm-0.02;
 export const ease={pin:2500,turn:24,clear:4000,limit:600,lift:90,leg:9000,arm:500,balance:260,upright:16,gaze:5,leash:12,haul:400,draw:1200,hug:0.012};
 export const turned=(x,y,z)=>{ const [a,b,c]=x,[d,e,f]=y,[g,h,i]=z,t=a+e+i; let q; if (t>0){ const s=Math.sqrt(t+1)*2; q=[s/4,(f-h)/s,(g-c)/s,(b-d)/s]; } else if (a>e&&a>i){ const s=Math.sqrt(1+a-e-i)*2; q=[(f-h)/s,s/4,(d+b)/s,(g+c)/s]; } else if (e>i){ const s=Math.sqrt(1+e-a-i)*2; q=[(g-c)/s,(d+b)/s,s/4,(h+f)/s]; } else { const s=Math.sqrt(1+i-a-e)*2; q=[(b-d)/s,(g+c)/s,(h+f)/s,s/4]; } return quat.unit(q); };
-const toward=(a,b)=>{ const x=cross(a,b),s=len(x); return mul(x,s>1e-6?Math.atan2(s,dot(a,b))/s:0); };
+const toward=(a,b)=>{ const x=cross(a,b),s=len(x); return mul(x,s>1e-6?atan2(s,dot(a,b))/s:0); };
 const axes=[[1,0,0],[0,1,0],[0,0,1]],damp=new Float64Array(nd).fill(0.6); damp.fill(120,0,3); damp.fill(8,3,6);
 const weight=links.map((l,i)=>i===0?0:i<3?6:i===part.head?1.5:l.name==='upper'?0.7:l.name==='fore'?0.35:l.name==='hand'?0.6:l.name==='thigh'?1.1:l.name==='shin'?0.25:l.name==='foot'?1.5:0);
 export class Ease{
@@ -38,7 +38,7 @@ export class Ease{
     links.forEach((l,i)=>{ const w=weight[i]; if (!w){ return; } const want=ask.pose[i]; if (l.hinge){ A[l.dof*nd+l.dof]+=w; b[l.dof]+=w*clamp(want-T.angle[i],-0.5,0.5); } else { const e=limit(quat.turn(T.world[l.parent],quat.log(quat.mul(want,quat.back(T.rel[i])))),0.5); for (let a=0;a<3;a++){ A[(l.dof+a)*nd+l.dof+a]+=w; b[l.dof+a]+=w*e[a]; } } });
     links.forEach((l,i)=>{
       if (l.hinge){ const a=T.angle[i]; for (const [gap,k] of [[a-l.range[0],1],[l.range[1]-a,-1]]){ if (gap<0.12){ A[l.dof*nd+l.dof]+=ease.limit; b[l.dof]+=ease.limit*k*(0.12-gap); } } return; } if (!l.ball){ return; }
-      const v=T.dir(i,up); for (const c of l.cones){ const d=T.dir(i,c.of),a=T.dir(l.parent,c.dir),x=cross(d,a),s=len(x),gap=Math.atan2(s,dot(a,d))-c.angle; if (gap<0.12){ this.spin(i,l.parent,mul(x,-1/(s||1)),ease.limit,Math.min(0.4,0.12-gap)); } }
+      const v=T.dir(i,up); for (const c of l.cones){ const d=T.dir(i,c.of),a=T.dir(l.parent,c.dir),x=cross(d,a),s=len(x),gap=atan2(s,dot(a,d))-c.angle; if (gap<0.12){ this.spin(i,l.parent,mul(x,-1/(s||1)),ease.limit,Math.min(0.4,0.12-gap)); } }
       const {w,low,high}=T.twist(i); for (const [gap,k] of [[w-low,1],[high-w,-1]]){ if (gap<0.12){ this.spin(i,l.parent,mul(v,k),ease.limit,Math.min(0.4,0.12-gap)); } }
     });
     touch.clear(); for (let i=0;i<caps.length;i++){ if (!ask.touching?.has(caps[i].link)&&!this.behind(soup,i,ask.from.ends)){ touch.world(soup,i,E,i*6,caps[i].r,0.03,0); } }

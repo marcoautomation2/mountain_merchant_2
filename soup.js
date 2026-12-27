@@ -1,4 +1,4 @@
-import {sub,cross,dot,norm,dist,mad} from './vec.js';
+import {sub,cross,dot,norm,dist,mad,hypot} from './vec.js';
 const closest=(p,a,b,c)=>{
   const ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap);
   if (d1<=0 && d2<=0){ return a; }
@@ -50,7 +50,7 @@ export class Soup{
     const total=ids.size+1; for (let t=0;t<n;t++){ for (let e=0;e<3;e++){ sides.set(v[t*3+e]*total+v[t*3+(e+1)%3],t*3+e); } }
     for (let t=0;t<n;t++){ for (let e=0;e<3;e++){
       const o=sides.get(v[t*3+(e+1)%3]*total+v[t*3+e]); if (o===undefined){ continue; }
-      const k=(o/3)|0,a=t*9+e*3,b=t*9+(e+1)%3*3,ex=p[b]-p[a],ey=p[b+1]-p[a+1],ez=p[b+2]-p[a+2],l=Math.hypot(ex,ey,ez)||1,x=N[k*3],y=N[k*3+1],z=N[k*3+2],m=[-(y*ez-z*ey)/l,-(z*ex-x*ez)/l,-(x*ey-y*ex)/l].map(q=>-q);
+      const k=(o/3)|0,a=t*9+e*3,b=t*9+(e+1)%3*3,ex=p[b]-p[a],ey=p[b+1]-p[a+1],ez=p[b+2]-p[a+2],l=hypot(ex,ey,ez)||1,x=N[k*3],y=N[k*3+1],z=N[k*3+2],m=[-(y*ez-z*ey)/l,-(z*ex-x*ez)/l,-(x*ey-y*ex)/l].map(q=>-q);
       const inward=[-m[0],-m[1],-m[2]]; this.mate.set(inward,t*9+e*3); const bend=-(inward[0]*N[t*3]+inward[1]*N[t*3+1]+inward[2]*N[t*3+2]); this.joined[t*3+e]=bend>0.03?1:2;
     } }
   }

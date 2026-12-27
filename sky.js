@@ -1,4 +1,4 @@
-import {add,mad,mul,norm,dist,random,noise,forward,right} from './vec.js';
+import {add,mad,mul,norm,dist,random,noise,forward,right,hypot,cos,sin} from './vec.js';
 import {Soup} from './soup.js';
 import {Strands} from './strands.js';
 import {palette,shade,bench,log,tree,pole} from './props.js';
@@ -29,22 +29,22 @@ const ground=(mat,k,s)=>{ const e=k+0.25*noise(k*2,s*0.7,3); return mat!=='slab'
 const tinted=(p,mat)=>shade(palette[mat],1+0.16*noise(p[0]*0.7,p[1]*0.7,p[2]*0.7)+0.1*noise(p[0]*3,p[1]*3,p[2]*3));
 const skin=(soup,rows)=>{ for (let i=1;i<rows.length;i++){ for (let j=1;j<rows[i].length;j++){ const a=rows[i-1][j-1],b=rows[i-1][j],c=rows[i][j-1],d=rows[i][j],tri=(x,y,z)=>{ if (Math.min(dist(x.p,y.p),dist(y.p,z.p),dist(z.p,x.p))>1e-6){ soup.tri(x.p,y.p,z.p,x.mat,[x,y,z].flatMap(v=>tinted(v.p,x.mat))); } }; if ((i+j)%2){ tri(a,b,c); tri(b,d,c); } else { tri(a,b,d); tri(a,d,c); } } } };
 const slab=(soup,keys,at,put)=>{
-  const rows=[]; for (let i=1;i<keys.length;i++){ const a=keys[i-1],b=keys[i],n=Math.max(1,Math.ceil(Math.hypot(b.s-a.s,b.y-a.y)/0.2)); for (let k=i===1?0:1;k<=n;k++){ rows.push(at(a.s+(b.s-a.s)*k/n)); } }
+  const rows=[]; for (let i=1;i<keys.length;i++){ const a=keys[i-1],b=keys[i],n=Math.max(1,Math.ceil(hypot(b.s-a.s,b.y-a.y)/0.2)); for (let k=i===1?0:1;k<=n;k++){ rows.push(at(a.s+(b.s-a.s)*k/n)); } }
   const grid=rows.map((r,i)=>{
-    const q=rows[Math.min(i+1,rows.length-1)],p=rows[Math.max(i-1,0)],l=Math.hypot(q.s-p.s,q.y-p.y),tilt=[(q.s-p.s)/l,(q.y-p.y)/l],cells=[];
+    const q=rows[Math.min(i+1,rows.length-1)],p=rows[Math.max(i-1,0)],l=hypot(q.s-p.s,q.y-p.y),tilt=[(q.s-p.s)/l,(q.y-p.y)/l],cells=[];
     const cell=(x,y,amp,mat)=>{ const c=put(r.s,x,y),n=amp*(noise(c[0]*1.9,c[1]*1.9,c[2]*1.9)*0.65+noise(c[0]*5.3,c[1]*5.3,c[2]*5.3)*0.35); cells.push({p:put(r.s-tilt[1]*n,x,y+tilt[0]*n),mat}); };
-    const lift=r.w*r.bank,o=r.outer*degrees,a=r.inner*degrees,under=0.9+0.35*noise(r.s*0.6,2,7),low=-r.w-r.out*Math.cos(o),base=r.y-lift-r.out*Math.sin(o);
+    const lift=r.w*r.bank,o=r.outer*degrees,a=r.inner*degrees,under=0.9+0.35*noise(r.s*0.6,2,7),low=-r.w-r.out*cos(o),base=r.y-lift-r.out*sin(o);
     cell(0,Math.min(r.y,base)-under-0.5,0.2,'stone'); cell(low*0.7,base-under,0.2,'stone'); cell(low-0.05,base-0.3,0.08,'stone');
-    for (let k=0;k<6;k++){ cell(-r.w-r.out*Math.cos(o)*(1-k/6),r.y-lift-r.out*Math.sin(o)*(1-k/6),r.rough,r.out>0.1?r.mat:'stone'); }
+    for (let k=0;k<6;k++){ cell(-r.w-r.out*cos(o)*(1-k/6),r.y-lift-r.out*sin(o)*(1-k/6),r.rough,r.out>0.1?r.mat:'stone'); }
     for (let j=0;j<=14;j++){ const k=j/14*2-1; cell(k*r.w,r.y+k*lift,r.rough*(1-0.6*Math.max(0,Math.abs(k)*5-4)),ground(r.mat,k,r.s)); }
-    for (let k=1;k<=10;k++){ cell(r.w+r.up*Math.cos(a)*k/10,r.y+lift+r.up*Math.sin(a)*k/10,r.rough,r.up>0.1&&r.inner<60?r.mat:'stone'); }
-    const w=r.w+r.up*Math.cos(a)+0.45*Math.min(1,r.up); cell(w,r.y+lift+r.up*Math.sin(a)+0.02,r.rough,'stone'); cell(w+0.05,r.y-0.3,0.08,'stone'); cell(r.w*0.7,r.y-under,0.2,'stone'); cells.push(cells[0]); return cells;
+    for (let k=1;k<=10;k++){ cell(r.w+r.up*cos(a)*k/10,r.y+lift+r.up*sin(a)*k/10,r.rough,r.up>0.1&&r.inner<60?r.mat:'stone'); }
+    const w=r.w+r.up*cos(a)+0.45*Math.min(1,r.up); cell(w,r.y+lift+r.up*sin(a)+0.02,r.rough,'stone'); cell(w+0.05,r.y-0.3,0.08,'stone'); cell(r.w*0.7,r.y-under,0.2,'stone'); cells.push(cells[0]); return cells;
   });
   skin(soup,grid); for (const [g,back] of [[grid[0],false],[grid.at(-1),true]]){ const m={p:mul(g.reduce((s,c)=>add(s,c.p),[0,0,0]),1/g.length),mat:'stone'}; for (let j=1;j<g.length;j++){ const [a,b]=back?[g[j-1],g[j]]:[g[j],g[j-1]]; soup.tri(m.p,a.p,b.p,'stone',[m,a,b].flatMap(v=>tinted(v.p,'stone'))); } }
 };
 const island=soup=>{
   const n=64,rows=[]; for (let i=0;i<=n;i++){
-    const a=-i/n*2*Math.PI,at=(r,y,mat,amp=0.05)=>{ const p=[Math.cos(a)*r,high+y,Math.sin(a)*r]; p[1]+=amp*(r>rim-1?0:1)*noise(p[0]*1.3,1,p[2]*1.3); return {p,mat}; };
+    const a=-i/n*2*Math.PI,at=(r,y,mat,amp=0.05)=>{ const p=[cos(a)*r,high+y,sin(a)*r]; p[1]+=amp*(r>rim-1?0:1)*noise(p[0]*1.3,1,p[2]*1.3); return {p,mat}; };
     rows.push([...[0,1,2,3,4,5,6,7,8,9,10,11,rim].map(r=>at(r,0,r>4&&r<10.5?'grass':'dirt')),at(rim+0.05,-0.6,'stone'),at(9.5,-2.4,'stone',0.6),at(5,-4.6,'stone',0.8),at(0,-7,'stone')]);
   }
   skin(soup,rows);
@@ -61,8 +61,8 @@ export const makeSky=()=>{
     const gate=add(mul(d,rim-0.9),[0,high,0]); signs.push({p:mad(gate,r,-1.35),to:[{text:c.name,at:gate}]}); places.push({name:c.name,p:add(mul(d,rim-1.6),[0,high,0]),yaw});
   });
   const alone=[0.9,high,-2.2]; trunk({ground:()=>alone,kit:{soup}},0,0,0.18,9);
-  for (let i=0;i<5;i++){ const a=1+i*1.23; tree(soup,[Math.cos(a)*8.3,high,-Math.sin(a)*8.3],8+rnd()*3,rnd); }
-  for (let i=0;i<900;i++){ const a=rnd()*6.283,r=4.4+rnd()*5.8; tufts.push([Math.cos(a)*r,high+0.01,Math.sin(a)*r,rnd()]); }
+  for (let i=0;i<5;i++){ const a=1+i*1.23; tree(soup,[cos(a)*8.3,high,-sin(a)*8.3],8+rnd()*3,rnd); }
+  for (let i=0;i<900;i++){ const a=rnd()*6.283,r=4.4+rnd()*5.8; tufts.push([cos(a)*r,high+0.01,sin(a)*r,rnd()]); }
   const chart={box:[-34,-41,68],land:rim,rivers:[],roads:places.slice(1).map((p,i)=>({half:1.6,pts:[p.p,rests[i+1].p]})),towns:places.slice(1).map((p,i)=>({name:p.name,p:mad(rests[i+1].p,norm([rests[i+1].p[0],0,rests[i+1].p[2]]),1.5)}))};
   soup.build(); strands.build(); return {soup,strands,tufts,clumps,folk:[],rests,signs,places,chart,low:high-22,first:0};
 };

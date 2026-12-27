@@ -43,7 +43,7 @@ You need a desktop browser, a keyboard and a mouse.
 - No rule opens a hand. Its button does, or a pull that drags it off the surface.
 - When the wrist is strained and the other limbs can carry the body, the hand turns and slides in place to a better hold, without letting go.
 - A hand or foot on the floor pushes or pulls the body. The place chosen when the key is released decides which of the two.
-- A sitting body holds its back upright while the back is near upright. A body on its back stays there.
+- A sitting body holds its back upright while the back is near upright. A body on its back stays there. The legs of a sitting body stay where they are while the head and the trunk turn to look.
 - A hand on its way to a hold keeps choosing how to close on it, so the palm arrives in the direction that is best at that moment. The place stays the one the player chose.
 - The fingers bend until they touch what is held.
 - A foot measures its strain too: a twisted or crossed foot steps to a natural place when the body is at rest.
@@ -68,7 +68,7 @@ You need a desktop browser, a keyboard and a mouse.
 - `merchant.js`: what a command means: steps, reaches, holds, stance.
 - `obstacles.js`, `props.js`, `sky.js`: the obstacles and the platform.
 - `lawn.js`: the drawing of the grass. `view.js`: the drawing of everything else, with three.js.
-- `record.js`: copies the state as a text, loads it and replays its input.
+- `record.js`: copies the state as a text, loads it and replays its input. The simulation uses its own `sin`, `cos` and similar functions (`vec.js`), so a copied run ends in the same body in every browser.
 - `game.js`: input and the main loop.
 
 To run the game from a copy of this folder, serve the folder with any local web server and open `index.html`.

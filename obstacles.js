@@ -1,10 +1,10 @@
-import {mad,mix,clamp} from './vec.js';
+import {mad,mix,clamp,tan,cos,sin} from './vec.js';
 import {rock,pole,tree,rope,post} from './props.js';
 const degrees=Math.PI/180;
 export const profile=keys=>s=>{
   let i=keys.findIndex(k=>k.s>=s); i=i<0?keys.length-1:clamp(i,1,keys.length-1);
   const a=keys[i-1],b=keys[i],t=clamp((s-a.s)/(b.s-a.s),0,1),e=t*t*(3-2*t),m=f=>mix(a[f]||0,b[f]||0,e);
-  return {s,y:mix(a.y,b.y,t),w:m('w'),inner:m('inner'),outer:m('outer'),rough:m('rough'),up:m('up'),out:m('out'),bank:Math.tan(m('bank')*degrees),mat:t<0.5?a.mat:b.mat};
+  return {s,y:mix(a.y,b.y,t),w:m('w'),inner:m('inner'),outer:m('outer'),rough:m('rough'),up:m('up'),out:m('out'),bank:tan(m('bank')*degrees),mat:t<0.5?a.mat:b.mat};
 };
 const brown=[0.35,0.26,0.18];
 export const stones=({at,put,kit:{soup,rnd,seeds}},s0,n,y)=>{ for (let i=0;i<n;i++){ const s=s0+i*0.66,r=0.27+rnd()*0.08; rock(soup,put(s,(i%2?0.16:-0.16)+(rnd()-0.5)*0.12,y),[r*1.1,0.42,r],seeds.next++,'stone',0.85); } };
@@ -14,11 +14,11 @@ export const boulders=({ground,kit:{soup,rnd,seeds}},s0,n)=>{
 export const holds=({at,put,kit:{soup,rnd,seeds}},s0,s1,rails,level=s=>at(s).y)=>{
   for (let s=s0;s<s1;s+=0.27){
     for (const y of [0.8,1.15]){
-      const w=at(s),r=0.075+rnd()*0.035,h=y+(rnd()-0.5)*0.2; rock(soup,put(s,w.w+h*Math.cos(w.inner*degrees)+0.015,level(s)+w.w*w.bank+h,-(rnd()-0.5)*0.12),[r,r*0.75,r*1.6],seeds.next++);
+      const w=at(s),r=0.075+rnd()*0.035,h=y+(rnd()-0.5)*0.2; rock(soup,put(s,w.w+h*cos(w.inner*degrees)+0.015,level(s)+w.w*w.bank+h,-(rnd()-0.5)*0.12),[r,r*0.75,r*1.6],seeds.next++);
     }
   }
   for (const [a0,a1,h] of rails){
-    const on=(s,k)=>{ const w=at(s),y=h+0.07*Math.sin(s*5); return put(s,w.w+y*Math.cos(w.inner*degrees)-0.045-k,level(s)+w.w*w.bank+y); };
+    const on=(s,k)=>{ const w=at(s),y=h+0.07*sin(s*5); return put(s,w.w+y*cos(w.inner*degrees)-0.045-k,level(s)+w.w*w.bank+y); };
     let a=on(a0-0.15,-0.12); for (let s=a0;s<=a1+0.01;s+=0.2){ const b=on(s,s>a1-0.1?-0.12:0); pole(soup,a,b,0.034,0.032,'bark',[0.36,0.25,0.16]); a=b; }
   }
 };
