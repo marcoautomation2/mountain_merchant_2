@@ -84,8 +84,8 @@ export class Body{
     }
   }
   felt(list,h){
-    const push=this.sys.push; for (const l of this.limbs){ l.load=0; l.up=[0,0,0]; if (l.grip){ l.grip.push=l.grip.rows.map(r=>push[r]); l.load=Math.hypot(...l.grip.push)/h; } } this.butt=0; this.knees=0;
-    for (const c of list){ if (c.kind!==0){ continue; } const i=caps[c.cap].link,f=push[c.row]/h; if (!f){ continue; } const l=this.limbs.find(l=>l.end===i); if (l){ if (!l.hand){ l.load+=f; l.up=mad(l.up,[c.nx,c.ny,c.nz],f); l.mat=this.soup.mat[c.mat]; } } else if (i===0||links[i].name==='thigh'){ this.butt+=f; } else if (links[i].name==='shin'){ this.knees+=f; } }
+    const push=this.sys.push; for (const l of this.limbs){ l.load=0; l.up=[0,0,0]; if (l.grip){ l.grip.push=l.grip.rows.map(r=>push[r]); l.load=Math.hypot(...l.grip.push)/h; } } this.butt=0; this.knees=0; this.lain=0;
+    for (const c of list){ if (c.kind!==0){ continue; } const i=caps[c.cap].link,f=push[c.row]/h; if (!f){ continue; } const l=this.limbs.find(l=>l.end===i); if (l){ if (!l.hand){ l.load+=f; l.up=mad(l.up,[c.nx,c.ny,c.nz],f); l.mat=this.soup.mat[c.mat]; } } else if (i===0||links[i].name==='thigh'){ this.butt+=f; } else if (links[i].name==='shin'){ this.knees+=f; } else { this.lain+=f; } }
     for (const l of this.limbs){ l.firm=mix(l.firm||0,l.load>25?1:0,0.2); if (!l.hand && len(l.up)>1){ l.n=norm(lerp(l.n,norm(l.up),0.15)); } }
   }
   brush(h){
@@ -116,7 +116,7 @@ export class Body{
     }
   }
   balance(h){
-    const {tree:T,sys}=this,all=this.supports(); const hold=Math.min(1,all.reduce((a,l)=>a+(l.hand?0.7:1)*l.firm*(0.4+0.6*l.q),this.butt>100||this.knees>100?0.5:0)),k=(1-(this.slack||0))*tune.forgiveness*h*Math.max(hold,this.air<0.35?0.5:0),axes=[[1,0,0],[0,1,0],[0,0,1]];
+    const {tree:T,sys}=this,all=this.supports(); const hold=Math.min(1,all.reduce((a,l)=>a+(l.hand?0.7:1)*l.firm*(0.4+0.6*l.q),this.butt>100||this.knees>100?0.5:0)),k=(1-(this.slack||0))*tune.forgiveness*h*Math.max(hold,this.air<0.35?0.9:0),axes=[[1,0,0],[0,1,0],[0,0,1]];
     for (let a=0;a<3;a++){ const r=sys.add(this.push[a],-320*k,320*k,0.04); T.angular(sys.J,r*dofs,0,...axes[a],1); if (a===1||!hold){ continue; } const q=sys.add(this.vd[a],-520*k,520*k,0.004); T.linear(sys.J,q*dofs,0,...this.pelvis,...axes[a],1); }
   }
 }
