@@ -1,9 +1,9 @@
 const w=new Float64Array(3);
 export class Touch{
-  constructor(){ this.n=0; this.list=[]; this.min=1; this.found=new Int32Array(20000); }
-  clear(){ this.n=0; this.min=1; }
+  constructor(){ this.n=0; this.list=[]; this.min=1; this.low=[]; this.found=new Int32Array(20000); }
+  clear(){ this.n=0; this.min=1; this.low.fill(1); }
   add(d,cap,s,other,so,nx,ny,nz,px,py,pz,mat,key,kind){
-    if (d<this.min){ this.min=d; this.worst=[kind,cap,other]; }
+    if (kind===2){ if (!(d>=this.low[cap])){ this.low[cap]=d; } } else if (d<this.min){ this.min=d; this.worst=[kind,cap,other]; }
     const c=this.list[this.n]??={}; this.n++; c.d=d; c.cap=cap; c.s=s; c.other=other; c.so=so; c.nx=nx; c.ny=ny; c.nz=nz; c.px=px; c.py=py; c.pz=pz; c.mat=mat; c.key=key; c.kind=kind;
   }
   end(soup,t,cap,s,x,y,z,r,reach,kind){
@@ -21,9 +21,9 @@ export class Touch{
   side(soup,t,cap,E,o,r,reach,kind){
     const P=soup.pos; for (let g=0;g<3;g++){ if (soup.joined[t*3+g]===2){ continue; }
       const i=t*9+g*3,j=t*9+(g+1)%3*3; if (P[i]*7+P[i+1]*3+P[i+2]>P[j]*7+P[j+1]*3+P[j+2] && soup.joined[t*3+g]){ continue; }
-      const l=pair(E[o],E[o+1],E[o+2],E[o+3],E[o+4],E[o+5],P[i],P[i+1],P[i+2],P[j],P[j+1],P[j+2]); if (l-r>reach || w[0]<=0.001 || w[0]>=0.999 || w[1]<=0 || w[1]>=1 || l<1e-9){ continue; }
+      const l=pair(E[o],E[o+1],E[o+2],E[o+3],E[o+4],E[o+5],P[i],P[i+1],P[i+2],P[j],P[j+1],P[j+2]); if (l-r>reach || w[0]<=0.001 || w[0]>=0.999 || l<1e-9){ continue; }
       const s=w[0],k=w[1],qx=P[i]+(P[j]-P[i])*k,qy=P[i+1]+(P[j+1]-P[i+1])*k,qz=P[i+2]+(P[j+2]-P[i+2])*k,nx=(E[o]+(E[o+3]-E[o])*s-qx)/l,ny=(E[o+1]+(E[o+4]-E[o+1])*s-qy)/l,nz=(E[o+2]+(E[o+5]-E[o+2])*s-qz)/l;
-      if (nx*soup.normal[t*3]+ny*soup.normal[t*3+1]+nz*soup.normal[t*3+2]<-0.02){ continue; } this.add(l-r,cap,s,-1,0,nx,ny,nz,qx,qy,qz,t,(kind*256+cap)*4194304+t*3+2,kind);
+      this.add(l-r,cap,s,-1,0,nx,ny,nz,qx,qy,qz,t,(kind*256+cap)*4194304+t*3+2,kind);
     }
   }
   world(soup,cap,E,o,r,reach,kind){

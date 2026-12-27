@@ -1,6 +1,6 @@
 import {add,sub,mul,mad,dot,cross,len,dist,norm,lerp,flat,clamp,mix,smooth,limit,onPlane,up,forward,right,yawOf,wrap} from './vec.js';
 import {Tree,links,caps,selfPairs,limbs as chains,part,size,quat,dofs} from './tree.js';
-import {Touch} from './contact.js';
+import {Touch,pair} from './contact.js';
 import {System} from './system.js';
 export const tune={pack:16,forgiveness:1,sweep:3.2},names=['left hand','right hand','left foot','right foot'];
 const rub={stone:1.1,slab:1.05,grass:0.95,dirt:1,scree:0.85,wet:0.85,bark:0.95,wood:0.95,body:0.15},skin=0.002,rise=0.16,beatOf=0.04;
@@ -21,14 +21,17 @@ export class Body{
   get pelvis(){ return this.tree.joint(0); }
   get eye(){ const T=this.tree; return T.at(part.head,[0,0.14,-0.09]); }
   gaze(){ const {yaw,pitch}=this.view,c=Math.cos(pitch); return [-Math.sin(yaw)*c,Math.sin(pitch),-Math.cos(yaw)*c]; }
-  sense(){ const m=this.tree.centre(); this.c=m.c; this.v=m.v; this.m=m.m; for (const l of this.limbs){ l.at=this.tree.at(l.end,l.hand?[0,-size.palm,0]:[0,-size.ankle,-0.05]); } }
+  sense(){ this.parting(); const m=this.tree.centre(); this.c=m.c; this.v=m.v; this.m=m.m; for (const l of this.limbs){ l.at=this.tree.at(l.end,l.hand?[0,-size.palm,0]:[0,-size.ankle,-0.05]); } }
   held(){ return new Set(this.limbs.filter(l=>l.grip?.k!==undefined).map(l=>this.strands.segs[l.grip.k].strand)); }
+  parting(){
+    const S=this.strands,E=this.tree.ends; for (const l of this.limbs){ if (l.grip?.k!==undefined){ l.leaving=S.segs[l.grip.k].strand; continue; } const s=l.leaving; if (!s){ continue; } let gap=1; for (let k=s.seg;k<s.seg+s.n-1;k++){ const q=S.segs[k],a=S.at(q.a),b=S.at(q.b); caps.forEach((c,i)=>{ if (c.link===l.end||c.link===l.mid){ gap=Math.min(gap,pair(...a,...b,...E.slice(i*6,i*6+6))-q.r-c.r); } }); } if (gap>0.003){ l.leaving=null; } }
+  }
   look(touch,h){
     const {tree:T,soup,strands:S}=this,E=T.ends; touch.clear(); const fast=this.reach??=new Float64Array(caps.length);
     for (let i=0;i<caps.length;i++){ const c=caps[i]; let v=0; for (const o of [0,3]){ const q=T.speed(c.link,[E[i*6+o],E[i*6+o+1],E[i*6+o+2]]); v=Math.max(v,Math.hypot(...q)); } fast[i]=0.012+v*h*1.3; touch.world(soup,i,E,i*6,c.r,fast[i],0); }
     for (const [a,b] of selfPairs){ touch.both(a,E,a*6,caps[a].r,b,E,b*6,caps[b].r,fast[a]+fast[b],1); }
-    S.ends(); const grips=this.limbs.filter(l=>l.grip?.k!==undefined).map(l=>[S.segs[l.grip.k].strand,l]);
-    for (const s of S.live){ if (s.kind==='grass'){ continue; } const near=dist(this.c||T.pos,s.mid)<s.reach+1.3,own=grips.filter(g=>g[0]===s).map(g=>g[1]); for (let k=s.seg;k<s.seg+s.n-1;k++){ const q=S.segs[k]; if (q.i>0 && s.kind==='rope'){ touch.world(soup,k,S.E,k*6,q.r,0.03,2); } if (!near){ continue; } for (let i=0;i<caps.length;i++){ if (own.some(l=>caps[i].link===l.end||caps[i].link===l.mid)){ continue; } touch.both(k,S.E,k*6,q.r,i,E,i*6,caps[i].r,fast[i]+0.02,3); } } }
+    S.ends(); const grips=this.limbs.filter(l=>l.leaving).map(l=>[l.leaving,l]);
+    for (const s of S.live){ if (s.kind==='grass'){ continue; } const near=dist(this.c||T.pos,s.mid)<s.reach+1.3,own=grips.filter(g=>g[0]===s).map(g=>g[1]); for (let k=s.seg;k<s.seg+s.n-1;k++){ const q=S.segs[k]; if (q.i>0 && s.kind==='rope'){ touch.world(soup,k,S.E,k*6,q.r,0.015,2); } if (!near){ continue; } for (let i=0;i<caps.length;i++){ if (own.some(l=>caps[i].link===l.end||caps[i].link===l.mid)){ continue; } touch.both(k,S.E,k*6,q.r,i,E,i*6,caps[i].r,fast[i]+0.02,3); } } }
   }
   step(dt){
     this.t+=dt; this.think(dt); const {tree:T}=this; let v=0; for (let i=0;i<caps.length;i++){ for (const o of [0,3]){ v=Math.max(v,Math.hypot(...T.speed(caps[i].link,[T.ends[i*6+o],T.ends[i*6+o+1],T.ends[i*6+o+2]]))); } }
@@ -36,21 +39,22 @@ export class Body{
   }
   advance(h){
     const {tree:T,sys,strands:S,touch}=this; this.strands.wake(T.pos,this.held()); sys.begin(h); this.muscles(h); const list=this.contacts(h); this.joints(h); this.grips(h); this.balance(h); S.rows(sys); this.brush(h);
-    const before=this.v,u=sys.solve(26); for (const c of list){ this.warm.set(c.key,[sys.push[c.row],sys.push[c.row+1],sys.push[c.row+2]]); } S.settle(sys); this.felt(list,h);
+    const before=this.v,u=sys.solve(90); for (const c of list){ this.warm.set(c.key,c.kind===2?[sys.push[c.row],0,0]:[sys.push[c.row],sys.push[c.row+1],sys.push[c.row+2]]); } S.settle(sys); this.felt(list,h);
     const home=T.save(),keep=S.p.slice(); let vmax=0; T.carry(u); for (let i=0;i<caps.length;i++){ vmax=Math.max(vmax,Math.hypot(...T.speed(caps[i].link,[T.ends[i*6],T.ends[i*6+1],T.ends[i*6+2]])),Math.hypot(...T.speed(caps[i].link,[T.ends[i*6+3],T.ends[i*6+4],T.ends[i*6+5]]))); }
     let k=Math.min(1,0.024/(vmax*h+1e-9)); S.carry();
     for (let tries=0;;tries++){
-      T.move(u,h*k); S.move(h*k); this.look(this.next,h); if (this.next.min>1e-5){ break; } T.load(home); S.p.set(keep); this.why=this.next.worst;
-      if (tries>5){ this.look(this.next,h); k=0; break; } k*=0.45;
+      T.move(u,h*k); S.move(h*k); this.look(this.next,h); if (this.stay(keep)){ this.look(this.next,h); } if (this.next.min>1e-5){ break; } T.load(home); S.p.set(keep); this.why=this.next.worst;
+      if (tries>5){ this.look(this.next,h); k=0; T.carry(u.fill(0)); break; } k*=0.45;
     }
     this.part=k; this.lost=(this.lost||0)+(1-k)*h; [this.touch,this.next]=[this.next,this.touch]; this.sense(); const hit=len(sub(this.v,before)); this.worst=Math.max(this.worst,hit>1.2?hit:0); this.hit=hit;
   }
+  stay(keep){ const S=this.strands,a=this.touch.low,b=this.next.low; let any=false; for (const s of S.live){ if (s.kind!=='rope'){ continue; } let bad=false; for (let k=s.seg;k<s.seg+s.n-1;k++){ bad||=b[k]<1e-5&&b[k]<(a[k]??1)-1e-7; } if (bad){ any=true; for (let j=s.first*3;j<(s.first+s.n)*3;j++){ S.p[j]=keep[j]; S.v[j]=0; } } } return any; }
   contacts(h){
     const {tree:T,sys,touch,soup,strands:S}=this,out=[],fresh=this.warm; const all=touch.list.slice(0,touch.n).sort((a,b)=>a.d-b.d),count=new Map();
     for (const c of all){
-      const who=c.kind*1000+c.cap*2+(c.s>0.5?1:0),mine=count.get(who)||[]; if (sys.full() || mine.length>4 || mine.some(m=>m.nx*c.nx+m.ny*c.ny+m.nz*c.nz>0.985)){ continue; } mine.push(c); count.set(who,mine);
+      const who=(c.kind*1000+c.cap)*100+(c.other+1)*2+(c.s>0.5?1:0),mine=count.get(who)||[]; if (sys.full() || mine.length>(c.kind===2?1:4) || mine.some(m=>m.nx*c.nx+m.ny*c.ny+m.nz*c.nz>0.985)){ continue; } mine.push(c); count.set(who,mine);
       const mat=typeof c.mat==='number'?soup.mat[c.mat]:c.mat,foot=c.kind===0&&(caps[c.cap].link===12||caps[c.cap].link===15),mu=c.kind===1?0.1:c.kind===3?0.3:(rub[mat]??0.8)*(foot?1:0.6),w=fresh.get(c.key),t1=norm(Math.abs(c.ny)<0.8?[c.nz,0,-c.nx]:[0,c.nz,-c.ny]),t2=[c.ny*t1[2]-c.nz*t1[1],c.nz*t1[0]-c.nx*t1[2],c.nx*t1[1]-c.ny*t1[0]],n=[c.nx,c.ny,c.nz];
-      const want=c.d<skin?Math.min(0.25,(skin-c.d)/h*0.2):-(c.d-skin)/h; [n,t1,t2].forEach((d,k)=>{ const r=sys.add(k?0:want,0,1e9,0,k?c.row:-1,mu,w?w[k]*0.9:0); if (!k){ c.row=r; } this.pull(r,c,d); }); out.push(c);
+      const want=c.d<skin?Math.min(0.25,(skin-c.d)/h*0.2):-(c.d-skin)/h; (c.kind===2?[n]:[n,t1,t2]).forEach((d,k)=>{ const r=sys.add(k?0:want,0,1e9,0,k?c.row:-1,mu,w?w[k]*0.9:0); if (!k){ c.row=r; } this.pull(r,c,d); }); out.push(c);
     }
     fresh.clear(); return out;
   }
