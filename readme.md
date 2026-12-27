@@ -19,7 +19,7 @@ You need a desktop browser, a keyboard and a mouse.
 - After a fall the body stays down, sitting or lying, until both feet are pressed. On the floor each key moves one limb, and the limb then moves the body: placed far, it pulls the body towards it; placed near, it pushes the body away. On the back or sitting use the feet, on the belly use the hands.
 - To turn over from back to belly or from belly to back, look at the ground beside you and reach there with the arm of the other side.
 - Both hands holding: hold both mouse buttons to pull the body up to the hands, tap to let go.
-- On a steep wall a foot can press on bare rock while a hand holds.
+- On a steep wall a foot can press on bare rock while a hand holds. Look at a foothold below the hips and the foot goes there. With the face close to the wall, look up or down and hold the key longer to send the foot further along the wall. Look straight down to lower a foot as far as it reaches.
 - To finish a wall, put both hands on the ground above the edge, move them forward, and bring one foot up at a time.
 - Sit on a bench with a banner to save the place. After a hard fall you start again from there.
 - `V`: small side view. `C`: see yourself from behind. `F`: forces. `T`: slow motion. `R`: back to the last saved place. `P`: copy the state.
