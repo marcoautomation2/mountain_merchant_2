@@ -4,7 +4,7 @@ export class System{
   constructor(tree,strands){
     this.tree=tree; this.strands=strands; this.A=new Float64Array(nd*nd); this.b=new Float64Array(nd); this.y=new Float64Array(nd); this.u=new Float64Array(nd); this.row=new Float64Array(nd);
     this.J=new Float64Array(most*nd); this.lo=new Float64Array(most); this.hi=new Float64Array(most); this.want=new Float64Array(most); this.give=new Float64Array(most); this.size=new Float64Array(most); this.push=new Float64Array(most); this.lead=new Int32Array(most); this.mu=new Float64Array(most);
-    this.nodes=new Int32Array(most*4); this.coef=new Float64Array(most*12); this.used=new Int8Array(most); this.from=new Int32Array(most); this.old=new Map();
+    this.nodes=new Int32Array(most*4); this.coef=new Float64Array(most*12); this.used=new Int8Array(most); this.from=new Int32Array(most); this.cone=new Float64Array(most); this.old=new Map();
   }
   begin(h){
     const {A,b,tree}=this,{V,W,C,axis,from}=tree; this.h=h; this.n=0; A.fill(0); b.fill(0); const JV=this.jv??=new Float64Array(nd*3);
@@ -25,7 +25,7 @@ export class System{
   full(){ return this.n>most-12; }
   node(i,k,x,y,z){ const c=i*4+this.used[i]++; this.nodes[c]=k; this.coef[c*3]=x; this.coef[c*3+1]=y; this.coef[c*3+2]=z; }
   solve(rounds){
-    const {A,b,J,y,u,n,nodes,coef,used,size,push,lead,mu,lo,hi,want,give,from}=this,{U,w}=this.strands;
+    const {A,b,J,y,u,n,nodes,coef,used,size,push,lead,mu,lo,hi,want,give,from,cone}=this,{U,w}=this.strands;
     for (let j=0;j<nd;j++){ for (let i=j;i<nd;i++){ let s=A[i*nd+j]; for (let k=0;k<j;k++){ s-=A[i*nd+k]*A[j*nd+k]; } A[i*nd+j]=i===j?Math.sqrt(s):s/A[j*nd+j]; } }
     for (let i=0;i<nd;i++){ let s=b[i]; for (let k=0;k<i;k++){ s-=A[i*nd+k]*y[k]; } y[i]=s/A[i*nd+i]; }
     for (let r=0;r<n;r++){
@@ -33,10 +33,10 @@ export class System{
       for (let i=first;i<nd;i++){ let s=J[o+i]; const a=i*nd; for (let k=first;k<i;k++){ s-=A[a+k]*J[o+k]; } s/=A[a+i]; J[o+i]=s; s2+=s*s; }
       for (let c=r*4;c<r*4+used[r];c++){ s2+=w[nodes[c]]*(coef[c*3]**2+coef[c*3+1]**2+coef[c*3+2]**2); } size[r]=s2+give[r]; if (push[r]!==0){ this.apply(r,push[r]); }
     }
-    for (let it=0,off=1;it<rounds&&off>1e-7;it++){ off=0;
+    for (let it=0,off=1,due=0;it<rounds;it++,due++){ if (it===0||due===20||off<1e-6){ let far=0; for (let r=0;r<n;r++){ if (lead[r]>=0){ const c=mu[r]*push[lead[r]],d=it===0?c:cone[r]+(c-cone[r])*1; far=Math.max(far,(d-cone[r])**2*size[r]); cone[r]=d; } } due=0; if (it && off<1e-6 && far<1e-5){ break; } } off=0;
       for (let r=0;r<n;r++){
         if (size[r]<1e-12){ continue; } const o=r*nd; let v=0; for (let i=from[r];i<nd;i++){ v+=J[o+i]*y[i]; } for (let c=r*4;c<r*4+used[r];c++){ const k=nodes[c]*3; v+=coef[c*3]*U[k]+coef[c*3+1]*U[k+1]+coef[c*3+2]*U[k+2]; }
-        const f=lead[r]>=0?mu[r]*push[lead[r]]:0,l=lead[r]>=0?-f:lo[r],t=lead[r]>=0?f:hi[r],p=push[r]; let q=p+(want[r]-v-give[r]*p)/size[r]; q=q<l?l:q>t?t:q; if (q!==p){ off=Math.max(off,(q-p)**2*size[r]); push[r]=q; this.apply(r,q-p); }
+        const f=cone[r],l=lead[r]>=0?-f:lo[r],t=lead[r]>=0?f:hi[r],p=push[r]; let q=p+(want[r]-v-give[r]*p)/size[r]; q=q<l?l:q>t?t:q; if (q!==p){ off=Math.max(off,(q-p)**2*size[r]); push[r]=q; this.apply(r,q-p); }
       }
     }
     for (let i=nd-1;i>=0;i--){ let s=y[i]; for (let k=i+1;k<nd;k++){ s-=A[k*nd+i]*u[k]; } u[i]=s/A[i*nd+i]; }

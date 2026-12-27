@@ -16,14 +16,14 @@ export class Touch{
     const nx=x-qx,ny=y-qy,nz=z-qz,l=Math.sqrt(nx*nx+ny*ny+nz*nz); if (l-r>reach || l<1e-9){ return; }
     if (e<0){ const N=soup.normal,k=t*3; if (nx*N[k]+ny*N[k+1]+nz*N[k+2]<0){ return; } }
     for (const g of [e,f]){ if (g>=0 && soup.joined[t*3+g]){ const M=soup.mate,k=t*9+g*3; if (nx*M[k]+ny*M[k+1]+nz*M[k+2]>1e-7*l){ return; } } }
-    this.add(l-r,cap,s,-1,0,nx/l,ny/l,nz/l,qx,qy,qz,t,(kind*256+cap)*4194304+t*3+(s>0.5?1:0),kind);
+    this.add(l-r,cap,s,-1,0,nx/l,ny/l,nz/l,qx,qy,qz,t,(kind*256+cap)*4194304+t*8+(s>0.5?1:0),kind);
   }
   side(soup,t,cap,E,o,r,reach,kind){
     const P=soup.pos; for (let g=0;g<3;g++){ if (soup.joined[t*3+g]===2){ continue; }
       const i=t*9+g*3,j=t*9+(g+1)%3*3; if (P[i]*7+P[i+1]*3+P[i+2]>P[j]*7+P[j+1]*3+P[j+2] && soup.joined[t*3+g]){ continue; }
       const l=pair(E[o],E[o+1],E[o+2],E[o+3],E[o+4],E[o+5],P[i],P[i+1],P[i+2],P[j],P[j+1],P[j+2]); if (l-r>reach || w[0]<=0.001 || w[0]>=0.999 || l<1e-9){ continue; }
       const s=w[0],k=w[1],qx=P[i]+(P[j]-P[i])*k,qy=P[i+1]+(P[j+1]-P[i+1])*k,qz=P[i+2]+(P[j+2]-P[i+2])*k,nx=(E[o]+(E[o+3]-E[o])*s-qx)/l,ny=(E[o+1]+(E[o+4]-E[o+1])*s-qy)/l,nz=(E[o+2]+(E[o+5]-E[o+2])*s-qz)/l;
-      this.add(l-r,cap,s,-1,0,nx,ny,nz,qx,qy,qz,t,(kind*256+cap)*4194304+t*3+2,kind);
+      this.add(l-r,cap,s,-1,0,nx,ny,nz,qx,qy,qz,t,(kind*256+cap)*4194304+t*8+2+g,kind);
     }
   }
   world(soup,cap,E,o,r,reach,kind){
