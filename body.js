@@ -90,7 +90,7 @@ export class Body{
   relative(link,base,p,n,weight,want){ const {tree:T,sys}=this; T.linear(sys.row,0,link,...p,...n,1); if (base>=0){ T.linear(sys.row,0,base,...p,...n,-1); } sys.task(weight,want); }
   turned(link,base,n,weight,want){ const {tree:T,sys}=this; T.angular(sys.row,0,link,...n,1); if (base>=0){ T.angular(sys.row,0,base,...n,-1); } sys.task(weight,want); }
   toward(link,q){ return quat.log(quat.mul(q,quat.back(this.tree.world[link]))); }
-  goalOf(l){ return l.aim||(!l.hand&&l.state==='planted'&&l.firm<0.3&&l.spot?{p:l.spot.p,v:[0,0,0],q:l.spot.q}:null); }
+  goalOf(l){ return l.aim||(!l.hand&&l.state==='planted'&&l.firm<0.3&&l.spot&&dist(this.tree.joint(l.root),l.spot.p)<0.92?{p:l.spot.p,v:[0,0,0],q:l.spot.q}:null); }
   fold(l,aim){ const T=this.tree,up=links[l.mid].at[1],low=links[l.end].at[1],end=sub(aim.p,sub(l.at,T.joint(l.end))),d=clamp(dist(T.joint(l.root),end),0.12,-up-low-0.004),c=(d*d-up*up-low*low)/(2*up*low); return Math.max(0.12,Math.acos(clamp(c,-1,1))); }
   supports(){ return this.limbs.filter(l=>l.hand?l.grip:l.state==='planted'&&l.firm>0.3); }
   muscles(h){
@@ -104,7 +104,7 @@ export class Body{
       const e=quat.turn(T.world[l.parent],quat.log(quat.mul(want,quat.back(T.rel[i])))),q=k*(i<3?1.3:i<4?0.12:0.03)*loose; for (let a=0;a<3;a++){ sys.hold(l.dof+a,q,clamp(e[a]/0.12,-7,7)); }
     });
     for (const l of this.limbs){
-      const base=l.hand?part.chest:0,aim=this.goalOf(l); if (aim){ const p=l.at,want=limit(add(mul(sub(aim.p,p),1/0.045),aim.v),l.hand?4:6),v=T.speed(base,p); for (let a=0;a<3;a++){ this.relative(l.end,base,p,axes[a],l.hand?1.4:3,want[a]-v[a]); } }
+      const base=l.hand?part.chest:0,aim=this.goalOf(l); if (aim){ const p=l.at,want=limit(add(mul(sub(aim.p,p),1/0.045),aim.v),l.hand?4:6),v=T.speed(base,p); for (let a=0;a<3;a++){ this.relative(l.end,base,p,axes[a],l.hand?1.4:l.aim?1.5:1,want[a]-v[a]); } }
       const face=aim?.q||l.keep; if (face){ const e=limit(mul(this.toward(l.end,face),1/0.1),9),v=T.spin(l.mid),k=l.hand?0.02:0.05; for (let a=0;a<3;a++){ this.turned(l.end,l.mid,axes[a],k,e[a]-v[a]); } }
     }
   }
