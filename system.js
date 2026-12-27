@@ -24,8 +24,9 @@ export class System{
   add(want,lo,hi,give=0,lead=-1,mu=0,start=0){ const i=this.n++; this.J.fill(0,i*nd,i*nd+nd); this.want[i]=want; this.lo[i]=lo; this.hi[i]=hi; this.give[i]=give; this.lead[i]=lead; this.mu[i]=mu; this.push[i]=start; this.used[i]=0; return i; }
   full(){ return this.n>most-12; }
   node(i,k,x,y,z){ const c=i*4+this.used[i]++; this.nodes[c]=k; this.coef[c*3]=x; this.coef[c*3+1]=y; this.coef[c*3+2]=z; }
-  solve(rounds){
+  solve(rounds,heavy){
     const {A,b,J,y,u,n,nodes,coef,used,size,push,lead,mu,lo,hi,want,give,from,cone}=this,{U,w}=this.strands;
+    for (let i=0;i<nd;i++){ A[i*nd+i]*=1+heavy; }
     for (let j=0;j<nd;j++){ for (let i=j;i<nd;i++){ let s=A[i*nd+j]; for (let k=0;k<j;k++){ s-=A[i*nd+k]*A[j*nd+k]; } A[i*nd+j]=i===j?Math.sqrt(s):s/A[j*nd+j]; } }
     for (let i=0;i<nd;i++){ let s=b[i]; for (let k=0;k<i;k++){ s-=A[i*nd+k]*y[k]; } y[i]=s/A[i*nd+i]; }
     for (let r=0;r<n;r++){
