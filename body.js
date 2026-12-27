@@ -53,7 +53,7 @@ export class Body{
     const {tree:T,sys,touch,soup,strands:S}=this,out=[],fresh=this.warm; const all=touch.list.slice(0,touch.n).sort((a,b)=>a.d-b.d),count=new Map();
     for (const c of all){
       const who=(c.kind*1000+c.cap)*100+(c.other+1)*2+(c.s>0.5?1:0),mine=count.get(who)||[]; if (sys.full() || mine.length>(c.kind===2?1:4) || mine.some(m=>m.nx*c.nx+m.ny*c.ny+m.nz*c.nz>0.985)){ continue; } mine.push(c); count.set(who,mine);
-      const mat=typeof c.mat==='number'?soup.mat[c.mat]:c.mat,foot=c.kind===0&&(caps[c.cap].link===12||caps[c.cap].link===15),mu=c.kind===1?0.1:c.kind===3?0.3:(rub[mat]??0.8)*(foot?1:0.6),w=fresh.get(c.key),t1=norm(Math.abs(c.ny)<0.8?[c.nz,0,-c.nx]:[0,c.nz,-c.ny]),t2=[c.ny*t1[2]-c.nz*t1[1],c.nz*t1[0]-c.nx*t1[2],c.nx*t1[1]-c.ny*t1[0]],n=[c.nx,c.ny,c.nz];
+      const mat=typeof c.mat==='number'?soup.mat[c.mat]:c.mat,foot=c.kind===0&&(caps[c.cap].link===12||caps[c.cap].link===15),mu=c.kind===1?0.1:c.kind===3?0.3:(rub[mat]??0.8)*(foot?1:0.95),w=fresh.get(c.key),t1=norm(Math.abs(c.ny)<0.8?[c.nz,0,-c.nx]:[0,c.nz,-c.ny]),t2=[c.ny*t1[2]-c.nz*t1[1],c.nz*t1[0]-c.nx*t1[2],c.nx*t1[1]-c.ny*t1[0]],n=[c.nx,c.ny,c.nz];
       const want=c.d<skin?Math.min(0.25,(skin-c.d)/h*0.2):-(c.d-skin)/h; (c.kind===2?[n]:[n,t1,t2]).forEach((d,k)=>{ const r=sys.add(k?0:want,0,1e9,0,k?c.row:-1,mu,w?w[k]*0.9:0); if (!k){ c.row=r; } this.pull(r,c,d); }); out.push(c);
     }
     fresh.clear(); return out;
