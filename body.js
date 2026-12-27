@@ -75,12 +75,12 @@ export class Body{
     out.sort((a,b)=>a.d-b.d||a.key-b.key); for (const c of cords){ out.push(c); } return out;
   }
   contacts(h){
-    const {tree:T,sys,touch,soup,strands:S,warm}=this,out=this.pick(touch.list,touch.n),feet=new Set(this.limbs.filter(l=>!l.hand||l.grip&&!l.grip.to).map(l=>l.end)),glide=new Set(this.limbs.filter(l=>l.swing).flatMap(l=>[l.root,l.mid,...l.swing.u<0.75||l.swing.u<1.2&&dist(l.at,l.swing.to.p)>0.08?[l.end]:[]])),slip=this.seat&&!this.limbs.some(l=>l.work)?1:mix(0.15,1,this.rest); let n=0;
+    const {tree:T,sys,touch,soup,strands:S,warm}=this,out=this.pick(touch.list,touch.n),feet=new Set(this.limbs.filter(l=>!l.hand||l.grip&&!l.grip.to).map(l=>l.end)),glide=new Set(this.limbs.filter(l=>l.swing).flatMap(l=>[l.root,l.mid,...l.swing.u<0.75||l.swing.u<1.2&&dist(l.at,l.swing.to.p)>0.08?[l.end]:[]])); let n=0;
     for (const c of out){
       if (sys.full()){ break; } n++; const {kind:k,nx,ny,nz}=c,w=warm.get(c.key),want=c.d<skin?Math.min(0.25,(skin-c.d)/h*0.2):-(c.d-skin)/h,give=0.002*clamp(c.d/skin,0,1);
       if (k===2){ c.row=sys.light(want,0,1e9,0.01+give,w?w[0]:0); this.pull(c.row,c,nx,ny,nz); continue; }
-      const l=k?0:caps[c.cap].link,mu=k===1||k===0&&glide.has(l)?0.1:k===3?0.3:(rub[soup.mat[c.mat]]??0.8)*(feet.has(l)?1:slip),level=Math.abs(ny)<0.8,m=1/Math.sqrt(level?nx*nx+nz*nz:ny*ny+nz*nz),x=level?nz*m:0,y=level?0:nz*m,z=level?-nx*m:-ny*m;
-      const r=c.row=sys.add(want,0,1e9,give,-1,mu,w?w[0]*0.9:0); this.pull(r,c,nx,ny,nz); this.pull(sys.add(0,0,1e9,0,r,mu,w?w[1]*0.9:0),c,x,y,z); this.pull(sys.add(0,0,1e9,0,r,mu,w?w[2]*0.9:0),c,ny*z-nz*y,nz*x-nx*z,nx*y-ny*x);
+      const l=k?0:caps[c.cap].link,mu=k===1||k===0&&glide.has(l)?0.1:k===3?0.3:(rub[soup.mat[c.mat]]??0.8)*(feet.has(l)?1:0.7),level=Math.abs(ny)<0.8,m=1/Math.sqrt(level?nx*nx+nz*nz:ny*ny+nz*nz),x=level?nz*m:0,y=level?0:nz*m,z=level?-nx*m:-ny*m;
+      const r=c.row=sys.add(want,0,1e9,give,-1,mu,w?w[0]*0.9:0); this.pull(r,c,nx,ny,nz); const go=k||feet.has(l)||glide.has(l)?[0,0,0]:this.shuffling(l,[c.px,c.py,c.pz]),side=[ny*z-nz*y,nz*x-nx*z,nx*y-ny*x]; this.pull(sys.add(dot(go,[x,y,z]),0,1e9,0,r,mu,w?w[1]*0.9:0),c,x,y,z); this.pull(sys.add(dot(go,side),0,1e9,0,r,mu,w?w[2]*0.9:0),c,...side);
     }
     out.length=n; warm.clear(); return out;
   }

@@ -16,7 +16,7 @@ You need a desktop browser, a keyboard and a mouse.
 - On steep ground use a slower rhythm: let each foot arrive before the next one leaves.
 - A hand can hold everything it reaches, also plain ground. It keeps the hold until its button is tapped.
 - Both feet together: hold to go down, release to keep that height. Release at the bottom, after about a second, to sit down. Keep holding and the body goes up again until it stands. Tap to jump, higher from a lowered stance. When sitting or lying, press both to stand up.
-- After a fall the body stays down, sitting or lying, until both feet are pressed. On the floor each key moves one limb, and the limb then moves the body: placed far, it pulls the body towards it; placed near, it pushes the body away. On the back or sitting use the feet, on the belly use the hands.
+- After a fall the body stays down, sitting or lying, until both feet are pressed. On the floor each key moves one limb, and the body follows the limb. Lying on the back or on the belly, the body crawls forward, back, left and right.
 - To turn over from back to belly or from belly to back, look at the ground beside you and reach there with the arm of the other side.
 - Both hands holding: hold both mouse buttons to pull the body up to the hands, tap to let go.
 - On a steep wall a foot can press on bare rock while a hand holds. Look at a foothold below the hips and the foot goes there. With the face close to the wall, look up or down and hold the key longer to send the foot further along the wall. Look straight down to lower a foot as far as it reaches.
@@ -32,7 +32,7 @@ You need a desktop browser, a keyboard and a mouse.
 - Muscles are paid from an energy tank. Only a command, or a turn of the view, fills the tank, with a finite amount for a finite time. When the tank is empty the motion of a step is scaled down until the energy of the body (motion plus height) does not grow. No motion at all is always allowed by contacts and joints, so scaling never pushes two bodies together. Without commands the body comes to rest, whatever the rules that choose steps and postures ask for; only gravity can still move it, downward.
 - The view belongs to the body: it stays inside what neck and spine can reach. When the body turns away from the view, the head comes along.
 - The camera is in the eyes, on the surface of the face, and the head is always drawn. The eyes turn at most 30 degrees away from the head.
-- A hand works in front of its own shoulder. On the floor, a hand that reaches outside that range turns the trunk over. A lying body rests on its back or on its belly.
+- A hand works in front of its own shoulder. On the floor, a hand that lands beyond the other shoulder turns the body over: the spine comes down to the ground, the front follows, the legs trail.
 - Two hands that hold, or two feet, pressed together are one command: no hand and no foot gets a new place.
 - A step stops by itself: unless another key is waiting, the body never goes faster than the landing foot can stop.
 - Before a limb moves, its path is chosen together with the angle of its knee or elbow, so that the whole limb is free along the way.
@@ -42,11 +42,11 @@ You need a desktop browser, a keyboard and a mouse.
 - The strength of a hold comes from the material and from the shape felt around the palm: surfaces that face the pull make it strong. A hand pulled harder than that slides, and its hold moves along.
 - No rule opens a hand. Its button does, or a pull that drags it off the surface.
 - When the wrist is strained and the other limbs can carry the body, the hand turns and slides in place to a better hold, without letting go.
-- A hand or foot on the floor pushes or pulls the body. The place chosen when the key is released decides which of the two.
-- A sitting body holds its back upright while the back is near upright. A body on its back stays there. The legs of a sitting body stay where they are while the head and the trunk turn to look.
+- On the floor the body has one place and one orientation. A hand or a foot that lands moves both by a fixed amount, as far as the limb is from its comfortable place. Between two commands they stay fixed.
+- The legs of a sitting body stay where they are while the head and the trunk turn to look.
 - A hand on its way to a hold keeps choosing how to close on it, so the palm arrives in the direction that is best at that moment. The place stays the one the player chose.
 - The fingers bend until they touch what is held.
-- A foot measures its strain too: a twisted or crossed foot steps to a natural place when the body is at rest.
+- A foot starts its step with the knee: the knee comes towards the chest and opens to the side, then the foot goes out. The path is the same on the floor, on a slope and on a wall.
 - There is one search for the posture. At every step the game looks for the pose of the whole body that best fits the places of the hands and feet, the room around it, the balance, the comfort of every joint and the view. The muscles follow that pose. The knees and the elbows turn out because that is where the room is.
 - When the hands carry the weight, they carry it from the chest: the chest rises first, the hips follow, and a leg gets room to come up over an edge.
 - A part of the body that rests on the ground stays where it is while only the view moves.
