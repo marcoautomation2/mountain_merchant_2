@@ -62,7 +62,7 @@ export class View{
     this.third=false; this.physics=false; this.side=1; this.only=null; this.paper=tone([0.74,0.80,0.84]); this.sideCamera=new T.OrthographicCamera(-1,1,1,-1,0.01,60);
     const r=this.r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}); r.setPixelRatio(Math.min(devicePixelRatio,1.5));
     r.outputEncoding=T.sRGBEncoding; r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.05; r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap;
-    this.camera=new T.PerspectiveCamera(74,1,0.03,900);
+    this.camera=new T.PerspectiveCamera(74,1,0.011,900);
   }
   enter(world){
     this.world=world; this.scene=new T.Scene(); this.scene.fog=new T.Fog(tone([0.80,0.82,0.82]),35,330);
@@ -129,19 +129,19 @@ export class View{
     [[1,0.02],[1,0.1],[2,-0.02],[2,0.06],[2,0.14]].forEach(([i,y])=>{ const m=shadowed(new T.Mesh(new T.SphereGeometry(0.0085,10,8),cloth(colors.brass,0.01,{metalness:0.6,roughness:0.4}))); m.position.set(0,y,-0.098-0.004*(i-1)-(y>0.1&&i>1?-0.006:0)); B[i].add(m); });
     for (const s of [-1,1]){ const t=new T.CatmullRomCurve3([[s*0.1,0.2,0.13],[s*0.108,0.245,0.02],[s*0.11,0.19,-0.092],[s*0.118,0.09,-0.114],[s*0.15,-0.02,-0.06],[s*0.155,-0.06,0.04],[s*0.12,-0.06,0.14]].map(V)); const m=shadowed(new T.Mesh(new T.TubeGeometry(t,40,0.011,7),strap)); m.scale.set(1,1,1); B[2].add(m); }
     const neck=limb(0.046,0.05,0.09,skin); neck.position.y=0.07; B[3].add(neck); const h=this.head=new T.Group(); h.position.set(0,0.145,-0.015); B[3].add(h);
-    const put=(geo,mat,x,y,z,f)=>{ const m=shadowed(new T.Mesh(geo,mat)); m.position.set(x,y,z); f?.(m); h.add(m); return m; },hair=cloth([0.30,0.20,0.13]); put(new T.SphereGeometry(0.098,20,16),skin,0,0,0,m=>m.scale.set(0.84,1.1,0.97)); put(new T.TorusGeometry(0.1,0.015,10,32),wool,0,0.045,0,m=>{ m.rotation.x=Math.PI/2+0.12; }); put(new T.SphereGeometry(0.108,24,12,0,Math.PI*2,0,1.25),wool,0,0.006,0); put(new T.SphereGeometry(0.056,14,10),hair,0,-0.068,-0.045); put(new T.SphereGeometry(0.016,10,8),skin,0,-0.008,-0.098); put(new T.SphereGeometry(0.099,20,14,0,Math.PI),hair,0,0,0.008,m=>m.scale.set(0.9,1.06,0.95));
+    const put=(geo,mat,x,y,z,f)=>{ const m=shadowed(new T.Mesh(geo,mat)); m.position.set(x,y,z); f?.(m); h.add(m); return m; },hair=cloth([0.30,0.20,0.13]); put(new T.SphereGeometry(0.098,20,16),skin,0,0,0,m=>m.scale.set(0.84,1.1,0.97)); put(new T.TorusGeometry(0.1,0.015,10,32),wool,0,0.045,0,m=>{ m.rotation.x=Math.PI/2+0.12; }); put(new T.SphereGeometry(0.108,24,12,0,Math.PI*2,0,1.25),wool,0,0.006,0); put(new T.SphereGeometry(0.052,14,10),hair,0,-0.072,-0.034); put(new T.SphereGeometry(0.014,10,8),skin,0,-0.028,-0.096); put(new T.SphereGeometry(0.099,20,14,0,Math.PI),hair,0,0,0.008,m=>m.scale.set(0.9,1.06,0.95));
     chains.forEach(([a,m,e],i)=>{
       const side=i%2?1:-1,m1=cloth(i<2?colors.linen:colors.wool,0.13),m2=cloth(i<2?colors.linen:colors.stocking); this.mats.push([m1,m2]);
       if (i<2){ B[a].add(limb(0.052,0.043,size.upperArm,m1,0.004)); B[m].add(limb(0.043,0.03,size.foreArm-0.02,m2,0.003)); const cuff=limb(0.038,0.036,0.035,cloth(colors.doublet)); cuff.position.y=-0.2; B[m].add(cuff); const hand=makeHand(side),q=new T.Group(); q.rotation.set(0,0,0); hand.matrixAutoUpdate=false; hand.matrix.makeBasis(V([0,0,side]),V([side,0,0]),V([0,1,0])); hand.matrix.setPosition(-side*0.018,-0.075,0); q.add(hand); B[e].add(q); this.hands??=[]; this.hands[i]={hand,cuff}; return; }
       B[a].add(limb(0.082,0.06,size.thigh,m1,0.002)); B[m].add(limb(0.056,0.037,size.shin,m2,0.006)); const cuff=limb(0.063,0.058,0.05,cloth(colors.strap,0.06)); cuff.position.y=-0.045; B[m].add(cuff); const foot=makeFoot(side); foot.position.set(0,-size.ankle-0.001,-0.036); B[e].add(foot);
     });
-    const pack=new T.Group(); B[part.pack].add(pack); pack.position.set(0,0.06,0.245); const bag=new T.Mesh(this.bagGeo(),cloth(colors.canvas,0.2)); bag.scale.set(0.95,0.85,0.68); const roll=new T.Mesh(new T.CapsuleGeometry(0.058,0.22,6,16),cloth(colors.blanket,0.2)); roll.rotation.z=Math.PI/2; roll.position.set(0,0.245,0); const flap=new T.Mesh(new T.BoxGeometry(0.05,0.3,0.012),strap); flap.position.set(0,0.02,0.094); pack.add(bag,roll,flap); shadow(pack); this.shade=[h];
+    const pack=new T.Group(); B[part.pack].add(pack); pack.position.set(0,0.06,0.245); const bag=new T.Mesh(this.bagGeo(),cloth(colors.canvas,0.2)); bag.scale.set(0.95,0.85,0.68); const roll=new T.Mesh(new T.CapsuleGeometry(0.058,0.22,6,16),cloth(colors.blanket,0.2)); roll.rotation.z=Math.PI/2; roll.position.set(0,0.245,0); const flap=new T.Mesh(new T.BoxGeometry(0.05,0.3,0.012),strap); flap.position.set(0,0.02,0.094); pack.add(bag,roll,flap); shadow(pack);
   }
   bagGeo(){ const g=new T.BoxGeometry(0.38,0.52,0.28,10,12,8),p=g.attributes.position; for (let i=0;i<p.count;i++){ const x=p.getX(i)/0.19,y=p.getY(i)/0.26,z=p.getZ(i)/0.14,k=1/Math.pow(Math.abs(x)**4+Math.abs(y)**4+Math.abs(z)**4,0.25)*Math.max(Math.abs(x),Math.abs(y),Math.abs(z)),b=1+0.05*noise(x*2,y*2,z*2); p.setXYZ(i,x*0.19*k*b*(1-0.1*y),y*0.26*k*b,z*0.14*k*b*(1-0.15*y)); } g.computeVertexNormals(); return g; }
   pose(b){ const {R,O}=b.tree; this.bones.forEach((o,i)=>{ const k=i*9; o.matrix.set(R[k],R[k+1],R[k+2],O[i*3],R[k+3],R[k+4],R[k+5],O[i*3+1],R[k+6],R[k+7],R[k+8],O[i*3+2],0,0,0,1); o.matrixWorldNeedsUpdate=true; }); }
   overlay(){
     this.ghosts=[0,1,2,3].map(i=>{
-      const solid=new T.MeshStandardMaterial({transparent:true,opacity:0.7,roughness:0.8,toneMapped:false}),veil=new T.MeshBasicMaterial({transparent:true,opacity:0.22,depthTest:false,depthWrite:false,toneMapped:false}),make=i<2?makeHand:makeFoot,side=i%2?1:-1,g=new T.Group(),a=make(side,solid),b=make(side,veil); 
+      const solid=new T.MeshStandardMaterial({transparent:true,opacity:0.7,roughness:0.8,toneMapped:false}),veil=new T.MeshBasicMaterial({transparent:true,opacity:0.22,depthTest:false,depthWrite:false,toneMapped:false}),make=i<2?makeHand:makeFoot,side=i%2?1:-1,g=new T.Group(),a=make(side,solid),b=make(side,veil);
       g.add(a,b); g.traverse(o=>{ o.castShadow=o.receiveShadow=false; o.renderOrder=5; }); g.matrixAutoUpdate=false; this.scene.add(g); const m=new T.Mesh(new T.CylinderGeometry(0.0045,0.0045,1,8),new T.MeshBasicMaterial({transparent:true,opacity:0.95,depthTest:false,toneMapped:false})); m.renderOrder=6; m.matrixAutoUpdate=false; this.scene.add(m); return {g,solid,veil,rod:m};
     });
     this.arrows=Array.from({length:16},()=>{ const m=new T.Mesh(new T.CylinderGeometry(0.004,0.016,1,8),new T.MeshBasicMaterial({color:0xffd23c,depthTest:false,transparent:true,opacity:0.95,toneMapped:false})); m.renderOrder=8; m.matrixAutoUpdate=false; this.scene.add(m); return m; });
@@ -157,7 +157,7 @@ export class View{
   }
   rod(m,a,b){ const d=sub(b,a),l=len(d); m.visible=l>0.01; if (!m.visible){ return; } const y=norm(d),x=norm(cross(y,Math.abs(y[1])<0.95?up:[1,0,0])); m.matrix.makeBasis(V(x),V(d),V(cross(x,y))); m.matrix.setPosition(...lerp(a,b,0.5)); m.matrixWorldNeedsUpdate=true; }
   frame(b,dt){
-    this.pose(b); const look=b.gaze(),turn=yaw=>forward(yaw); let eye=b.eye; this.shade.forEach(o=>{ o.visible=true; });
+    this.pose(b); const look=b.gaze(),turn=yaw=>forward(yaw); let eye=b.eye;
     if (this.third){ const side=mad(mad(mul(look,-2.6),right(b.view.yaw),0.5),up,0.25),d=len(side),n=norm(side),h=this.world.soup.ray(eye,n,d+0.2); eye=mad(eye,n,h?Math.max(0.2,h.d-0.2):d); }
     this.camera.position.set(...eye); this.camera.up.set(0,1,0); this.camera.lookAt(...add(eye,look)); this.dome.position.copy(this.camera.position); this.sun.position.set(...mad(b.c,this.sunDir,45)); this.sun.target.position.set(...b.c);
     b.limbs.forEach((l,i)=>{ const o=this.ghosts[i],k=l.press!==null?b.ghost(l):l.cmd?l.cmd.to:l.swing?l.swing.to:null,on=l.press!==null||l.cmd; o.g.visible=!!k&&!k.none; o.rod.visible=false; if (!o.g.visible){ return; } seat(o.g,k.p,k.n,l.hand?k.f:k.fwd); const c=k.q>0.65?0x8ff0c0:k.q>0.32?0xffd75e:k.q>0?0xff7a4d:0xb9c4cc; o.solid.color.set(c); o.solid.emissive.set(c).multiplyScalar(0.45); o.veil.color.set(c); o.solid.opacity=on?0.8:0.25; o.veil.opacity=on?0.22:0.08; o.rod.material.color.set(c); if (l.press!==null){ this.rod(o.rod,l.at,mad(k.p,k.n,0.03)); } });
@@ -168,7 +168,7 @@ export class View{
     if (this.physics){ let i=0; for (let k=0;k<b.touch.n&&i<12;k++){ const c=b.touch.list[k],w=b.warm.get(c.key); if (w&&w[0]>0.05){ const p=[c.px,c.py,c.pz]; this.rod(this.arrows[i++],p,mad(p,[c.nx,c.ny,c.nz],w[0]*0.15)); } } for (const l of b.hands){ if (l.grip?.push){ const p=b.spot(l.grip); this.rod(this.arrows[i++],p,mad(p,l.grip.push,0.15)); } } this.com.position.set(...b.c); this.goal.position.set(...b.goal); }
     this.mats.forEach((m,i)=>m.forEach(x=>{ const k=this.physics?clamp(b.limbs[i].load/900,0,1):0; x.emissive.setRGB(k*0.7,k*0.12,0); }));
     const {width,height}=this.r.domElement,wide=width/this.r.getPixelRatio(),high=height/this.r.getPixelRatio(),full=this.only==='side'; this.r.setViewport(0,0,wide,high); this.r.shadowMap.autoUpdate=true;
-    if (!full){ if (!this.third){ this.shade.forEach(o=>{ o.visible=false; }); } this.r.render(this.scene,this.camera); this.shade.forEach(o=>{ o.visible=true; }); }
+    if (!full){ this.r.render(this.scene,this.camera); }
     if (this.side && document.body.classList.contains('playing') || full){ this.aside(b,full?{x:0,y:0,w:wide,h:high}:this.inset(wide,high),full); }
   }
   inset(w,h){ const s=clamp(w*0.21,128,270),t=Math.min(s*1.2,h*0.46); return {x:14,y:h-14-t,w:s,h:t}; }

@@ -8,24 +8,24 @@ const turned=(x,y,z)=>{ const [a,b,c]=x,[d,e,f]=y,[g,h,i]=z,t=a+e+i; let q; if (
 const palmOut=0.028,soleFrame=(n,fwd)=>{ const z=mul(norm(onPlane(fwd,n)),-1); return turned(cross(n,z),n,z); },palmFrame=(side,n,f)=>{ const x=mul(n,side),y=mul(norm(onPlane(f,n)),-1); return turned(x,y,cross(x,y)); };
 const spun=(yaw,pitch=0,roll=0)=>quat.mul(quat.mul(quat.exp(0,yaw,0),quat.exp(pitch,0,0)),quat.exp(0,0,roll));
 export class Merchant extends Body{
-  place(p,yaw,seat){ this.face=spun(yaw); this.pose=links.map(()=>[1,0,0,0]); this.turnTo=yaw; this.tuck=false; this.leap=null; this.lying=0; this.lain=0; this.rising=-9; this.askew=0; super.place(p,yaw,seat); this.glance={...this.view}; this.front=yaw; for (const l of this.limbs){ l.cmd=null; l.aim=null; l.swing=null; l.spot=null; } this.stretch=0.96; }
+  place(p,yaw,seat){ this.face=spun(yaw); this.pose=links.map(()=>[1,0,0,0]); this.turnTo=yaw; this.tuck=false; this.leap=null; this.sink=0; this.over=null; this.turning=[0,0,0]; this.lying=0; this.lain=0; this.rising=-9; this.askew=0; super.place(p,yaw,seat); this.glance={...this.view}; this.front=yaw; for (const l of this.limbs){ l.cmd=null; l.aim=null; l.swing=null; l.spot=null; } this.stretch=0.96; }
   get rump(){ return this.sat; }
   get feet(){ return this.limbs.slice(2); }
   get hands(){ return this.limbs.slice(0,2); }
   get ahead(){ const T=this.tree,f=T.dir(0,[0,0,-1]); return yawOf(mad(f,T.dir(0,up),-f[1])); }
   watch(yaw,pitch){ const far=this.sat?2.2:1.5,a=wrap(yaw-this.ahead); this.view={yaw:yaw+clamp(a,-far,far)-a,pitch:clamp(pitch,-1.5,1.4)}; return Math.abs(a)<=far; }
   hip(l){ return this.tree.joint(l.root); }
-  pair(l){ const o=this.limbs[l.i^1]; return l.press!==null&&o.press!==null&&Math.abs(l.press-o.press)<0.15?o:null; }
+  pair(l){ const o=this.limbs[l.i^1]; return l.press!==null&&o.press!==null&&(l.hand?this.hands.every(h=>h.grip)&&Math.abs(l.press-o.press)<0.35:Math.abs(l.press-o.press)<0.15)?o:null; }
   press(i){ const l=this.limbs[i]; this.beat=clamp(this.t-this.lastPress,0.2,1.2); this.lastPress=this.t; l.press=this.t; this.fund(1); }
   cancel(){ for (const l of this.limbs){ l.press=null; } }
   release(i){
-    const l=this.limbs[i]; if (l.press===null){ return; } this.fund(1); const mate=this.pair(l); if (mate && (!l.hand || this.hands.every(h=>h.grip))){ this.together(l,mate,this.t-Math.max(l.press,mate.press)); l.press=mate.press=null; return; } if (mate){ mate.press-=1; }
+    const l=this.limbs[i]; if (l.press===null){ return; } this.fund(1); const mate=this.pair(l); if (mate){ this.together(l,mate,this.t-Math.max(l.press,mate.press)); l.press=mate.press=null; return; }
     const k=this.ghost(l),slow=this.t-this.last>0.7; this.last=this.t; const tap=this.t-l.press<0.14; l.press=null;
     if (l.hand && tap){ this.drop(l); return; } if (k){ l.cmd={to:k,pace:slow?0.62:1,t:this.t}; }
   }
   together(l,o,held){
-    if (l.hand){ this.tuck=held>0.2; if (held<=0.2){ this.drop(l); this.drop(o); } return; } if (held>0.2){ return; }
-    const afoot=this.supports().some(s=>!s.hand),down=!afoot&&this.butt+this.lain>100; if (!this.sat && down){ this.hands.forEach(l=>this.drop(l)); } if (this.sat || this.low>0.05 || down){ this.rise(); return; } if (afoot){ const q=this.target(),d=sub(flat(q.p),flat(this.pelvis)),far=len(d); this.leap={t:this.low>0.3?this.t-0.15:this.t,v:add(mul(norm(d),clamp(far*0.9,0.4,1.9)),[0,2.5+(q.near?clamp(q.p[1]-this.pelvis[1]+1,-0.4,0.6):0),0])}; }
+    if (l.hand){ this.tuck=held>0.2; if (held<=0.2){ this.drop(l); this.drop(o); } return; } if (held>0.2 && !this.sat){ if (this.low>0.9 || this.low>0.6 && this.butt>200){ this.fall(true); } return; }
+    const afoot=this.supports().some(s=>!s.hand),down=!afoot&&this.butt+this.lain>100; if (!this.sat && down){ this.hands.forEach(l=>this.drop(l)); } if (this.sat || down){ this.rise(); return; } if (afoot){ const q=this.target(),d=sub(flat(q.p),flat(this.pelvis)),far=len(d); this.leap={t:this.low>0.3?this.t-0.15:this.t,v:add(mul(norm(d),clamp(far*0.9,0.4,1.9)),[0,2.5+this.low+(q.near?clamp(q.p[1]-this.pelvis[1]+1,-0.4,0.6):0),0])}; this.low=Math.min(this.low,0.35); }
   }
   fall(squat){ this.sat=true; this.low=0.8; this.leap=null; for (const l of this.feet){ this.drop(l); l.state='planted'; l.spot=null; } if (squat){ this.feet.forEach(l=>this.settle(l,0.65)); } }
   fund(k){ this.energy=Math.max(this.energy,k*tune.energy); this.paid=Math.max(this.paid,this.t+k*tune.time); }
@@ -34,7 +34,7 @@ export class Merchant extends Body{
   settle(l,ahead){ const P=this.pelvis,p=mad(mad(P,right(this.turnTo),l.side*0.14),forward(this.turnTo),ahead),k=this.footing(l,p[0],p[2],P[1]-0.3,0.2,this.sat?0.5:0.75); if (k){ l.cmd={to:k,pace:1,t:this.t}; } return k; }
   drop(l){ l.grip=null; l.offer=null; l.state='free'; l.aim=null; l.swing=null; l.cmd=null; }
   target(){ const e=this.eye,d=this.gaze(),h=this.soup.ray(e,d,30); return h?{p:h.p,n:h.n,mat:h.mat,near:true}:{p:mad(e,d,30),n:up,near:false}; }
-  ghost(l){ const t=this.t-l.press; return l.hand?this.reachFor(l,t):this.before(l,this.stepFor(l,t)); }
+  ghost(l){ const t=this.t-l.press; return this.pair(l)?null:l.hand?this.reachFor(l,t):this.before(l,this.stepFor(l,t)); }
   stepFor(l,t){
     const q=this.target(),P=add(this.pelvis,mul(limit(flat(this.v),1.8),0.3)),free=!this.hands.some(h=>this.grasp(h)),bend=wrap(this.view.yaw-this.turnTo),base=this.turnTo+(free?clamp(bend,l.side>0?-0.9:-0.5,l.side>0?0.5:0.9):0),g=forward(free?base:this.view.yaw),ground=l.at,home=add(flat(P),mul(right(base),l.side*0.11)),other=this.limbs[l.i^1],far=len(sub(flat(q.p),flat(P))),near=q.near&&far<1.15;
     const to=near?sub(flat(q.p),home):mul(g,1),d=near&&len(to)>0.12?norm(to):g,most=near?Math.max(0.12,len(to)):0.72,going=smooth(0.15,0.6,dot(flat(this.v),d)),quick=tune.sweep*1.4,slow=Math.min(t,0.18),s=Math.min(mix(quick*(slow*slow/0.36+t-slow)-0.6+Math.min(0.5,0.6*Math.max(0,-dot(flat(this.v),d))),clamp(dot(sub(flat(ground),home),d),-0.6,0.5)-0.22+tune.sweep*t,going),most),aim=mad(home,d,s),apart=mad(aim,right(base),l.side*Math.max(0,0.07-l.side*dot(sub(aim,other.at),right(base)))),span=flat(sub(apart,other.at)),c=free&&other.state==='planted'?add(flat(other.at),limit(span,0.9)):aim;
@@ -91,16 +91,26 @@ export class Merchant extends Body{
     }
     if (best&&dist(best.p,s)<reach+0.18){ return best; } const n=norm(sub(s,c)); return {p:c,n,f:norm(onPlane(this.armward(l,c),n)),q:0,hold:false};
   }
-  think(dt){ const was=this.view,turn=Math.abs(was.yaw-this.glance.yaw)+Math.abs(was.pitch-this.glance.pitch); const front=this.ahead,gone=wrap(front-this.front),off=wrap(was.yaw-front); this.front=front; this.watch(was.yaw+(Math.abs(off)>0.9&&off*gone<0?gone:0),was.pitch); this.glance={...this.view}; this.energy=Math.max(this.energy,Math.min(tune.energy,this.energy+40*turn)); this.bodily(dt); this.reflex(); this.shuffle(dt); for (const l of this.feet){ if (l.state==='planted' && l.load>60 && this.hands.some(h=>h.grip)){ l.spot={p:mad(l.at,l.n,-0.015),q:l.spot?.q||soleFrame(l.n,l.fwd)}; } } for (const l of this.hands){ if (l.grip){ this.regrip(l,dt); } } for (const l of this.limbs){ if (l.cmd){ this.launch(l); } if (l.swing){ this.swinging(l,dt); } } this.wish(dt); this.posture(dt); }
+  think(dt){ const was=this.view,turn=Math.abs(was.yaw-this.glance.yaw)+Math.abs(was.pitch-this.glance.pitch); const front=this.ahead,gone=wrap(front-this.front),off=wrap(was.yaw-front); this.front=front; this.watch(was.yaw+(Math.abs(off)>0.9&&off*gone<0?gone:0),was.pitch); const g=this.gaze(),e=Math.asin(clamp(g[1],-1,1))-this.view.pitch,k=dt/0.25; if (dot(g,this.tree.dir(part.head,[0,0,-1]))<0.8777){ this.view={yaw:this.view.yaw+(Math.abs(g[1])<0.97?wrap(yawOf(g)-this.view.yaw)*k:0),pitch:this.view.pitch+e*k}; } this.glance={...this.view}; this.energy=Math.max(this.energy,Math.min(tune.energy,this.energy+40*turn)); this.bodily(dt); this.reflex(); this.shuffle(dt); for (const l of this.feet){ if (l.state==='planted' && l.load>60 && this.hands.some(h=>h.grip)){ l.spot={p:mad(l.at,l.n,-0.015),q:l.spot?.q||soleFrame(l.n,l.fwd)}; } } for (const l of this.hands){ if (l.grip){ this.regrip(l,dt); } } for (const l of this.limbs){ if (l.cmd){ this.launch(l); } if (l.swing){ this.swinging(l,dt); } } this.wish(dt); this.posture(dt); this.turning=this.roll(); }
   bodily(dt){
-    const h=this.hands,l=this.limbs[2],o=this.pair(l),down=this.butt>150||this.knees>150; if (o && this.t-Math.max(l.press,o.press)>0.2 && !this.sat){ this.low=Math.min(1,this.low+dt*1.2); } const P=this.pelvis,floor=this.butt+this.lain>100?this.soup.supports(P[0],P[2]).filter(h=>h.y<P[1]).at(-1)?.y??-1e9:-1e9,fallen=(this.tree.dir(0,up)[1]<0.5||this.butt+this.lain>100&&P[1]-floor<0.3)&&!(this.t-this.rising<2)&&!h.some(l=>this.grasp(l)); if ((this.low>0.9 || this.low>0.6 && this.butt>200 || fallen) && !this.sat){ this.fall(this.tree.dir(0,up)[1]>0.7); }
+    const h=this.hands,l=this.limbs[2],o=this.pair(l),down=this.butt>150||this.knees>150; if (!o || this.sat){ this.sink=0; } else if (this.t-Math.max(l.press,o.press)>0.2){ if (this.low>=1 && (this.sink+=dt)>0.6){ this.fund(2); } this.low=clamp(this.low+(this.sink>0.6?-dt:this.sink?0:dt)*1.2,0,1); } const P=this.pelvis,floor=this.butt+this.lain>100?this.soup.supports(P[0],P[2]).filter(h=>h.y<P[1]).at(-1)?.y??-1e9:-1e9,fallen=(this.tree.dir(0,up)[1]<0.5||this.butt+this.lain>100&&P[1]-floor<0.3)&&!(this.t-this.rising<2)&&!h.some(l=>this.grasp(l)); if (fallen && !o && !this.sat){ this.fall(this.tree.dir(0,up)[1]>0.7); }
     const fit=this.feet.some(l=>l.state==='planted'&&l.firm>0.3)&&this.tree.dir(0,up)[1]>0.6||h.some(l=>l.grip); this.lying=down&&!fit&&!(this.t-this.rising<2)?(this.lying||0)+dt:0; if (this.lying>0.35 && !this.sat){ this.fall(); } if (this.leap && (this.t-this.leap.t>0.55 || this.air>0.02 && this.t-this.leap.t>0.16)){ this.leap=null; for (const l of this.feet){ l.spot=null; } }
-    if (this.tuck && (!h.every(l=>l.grip) || h.some(l=>l.cmd))){ this.tuck=false; } if (h.every(l=>l.grip) && this.pair(h[0]) && this.t-Math.max(h[0].press,h[1].press)>0.2){ this.tuck=true; }
+    if (this.tuck && (!h.every(l=>l.grip) || h.some(l=>l.cmd))){ this.tuck=false; } if (this.pair(h[0]) && this.t-Math.max(h[0].press,h[1].press)>0.2){ this.tuck=true; }
   }
   shuffle(dt){
     if (this.sat && this.butt<100 && this.tree.dir(0,up)[1]>0.7 && !this.feet.some(l=>l.swing||l.cmd||l.press!==null)){ const l=this.feet.reduce((a,b)=>this.tree.angle[a.mid]>this.tree.angle[b.mid]?a:b); if (l.firm>0.3 && this.tree.angle[l.mid]>2.2){ this.settle(l,0.65); } }
     if (this.t-this.rising<2){ if (this.tree.dir(0,up)[1]>0.7){ for (const l of this.feet){ if (l.landed<this.rising && !l.cmd && !l.swing && (l.firm<0.3 || this.strained(l))){ this.settle(l,0.2); } } } return; }
     const calm=!this.feet.some(l=>l.press!==null||l.cmd||l.swing)&&!this.hands.some(l=>this.grasp(l))&&len(this.v)<0.4&&!this.leap&&!this.sat&&this.feet.every(l=>l.state==='planted'&&l.firm>0.3),l=calm&&this.feet.filter(l=>this.strained(l)).sort((a,b)=>a.landed-b.landed)[0]; this.askew=l?this.askew+dt:0; if (this.askew>0.25){ this.askew=-0.3; this.settle(l,0.04); }
+  }
+  spine(){ const T=this.tree,a=norm(sub(T.joint(part.chest),this.pelvis)); return {a,f:norm(onPlane(T.dir(part.chest,[0,0,-1]),a))}; }
+  across(l,p){
+    const {a,f}=this.spine(),x=cross(a,f),k=dot(x,this.tree.dir(part.chest,[l.side,0,0]))<0?-1:1,d=sub(p,this.tree.joint(part.chest)),w=Math.atan2(k*dot(d,x),dot(d,f)); if (!this.sat || Math.abs(a[1])>0.75 || w>0.35 && w<2.5){ return null; }
+    const way=Math.sign(wrap(w-1)*k),flat=norm(onPlane(up,a)),far=n=>{ const e=Math.atan2(dot(n,x),dot(n,f))*way; return e<0.5?e+2*Math.PI:e; },down=mul(flat,-1); this.fund(2); return {i:l.i,face:far(flat)<far(down)?flat:down,way,t:this.t};
+  }
+  roll(){
+    const {a,f}=this.spine(),o=this.over,x=cross(a,f),flat=norm(onPlane(up,a)),to=n=>Math.atan2(dot(n,x),dot(n,f)); if (!this.sat || this.tuck || Math.abs(a[1])>0.75){ this.over=null; return [0,0,0]; }
+    if (!o){ const e=to(f[1]<0?mul(flat,-1):flat); return Math.abs(e)<0.15?[0,0,0]:mul(a,clamp(e/0.3,-1,1)); } let e=to(o.face)*o.way; if (e<-1.6){ e+=2*Math.PI; }
+    if (e<0.25 || this.t-o.t>3){ this.over=null; const l=this.limbs[o.i]; if (l.swing || l.cmd){ this.drop(l); } } return mul(a,Math.min(e/0.2,3)*o.way);
   }
   near(l,p,n){ const d=sub(this.tree.joint(l.root),p); return this.handhold(l,mad(p,norm(onPlane(d,n)),clamp(len(d)-0.3,0,0.12)),0.16,1); }
   regrip(l,dt){
@@ -108,13 +118,13 @@ export class Merchant extends Body{
     g.wait=(g.wait??0.35)-dt; if (g.wait>0){ return; } g.wait=0.1; const now=this.fit(l,g.k===undefined?p:mad(p,l.n,g.r),l.n,g.f),turn=dot(T.dir(l.end,[l.side,0,0]),l.n); g.bend=now.bend; g.cost=now.cost+Math.max(0,0.94-turn)*6;
     const on=this.feet.filter(f=>f.state==='planted'&&f.firm>0.3&&f.n[1]>0.8).map(f=>flat(f.at)),x=mad(flat(this.c),flat(this.v),0.2),run=on.length&&sub(on.at(-1),on[0]),level=on.length&&dist(x,mad(on[0],run,clamp(dot(sub(x,on[0]),run)/(dot(run,run)+1e-6),0,1)))<0.14,away=dot(sub(this.goal,this.pelvis),sub(p,s))<0;
     const rest=clamp(this.feet.reduce((a,f)=>a+(f.up?.[1]||0),0)/(this.m*9.81),0,1); if (g.cost<mix(1.8,0.7,rest) || other.swing || l.cmd || !this.limbs.some(o=>o!==l&&(o.hand?o.grip:o.state==='planted'&&o.firm>0.3)) && this.butt<100){ g.ache=0; return; }
-    const k=this.near(l,p,l.n); if (k.hold && k.q>l.q-0.25 && k.cost<Math.min(1.5,g.cost-0.35)){ l.cmd={to:k,pace:1,t:this.t,shift:true}; return; }
+    const k=this.near(l,p,l.n); if (!this.tuck && k.hold && k.q>l.q-0.25 && k.cost<Math.min(1.5,g.cost-0.35)){ l.cmd={to:k,pace:1,t:this.t,shift:true}; return; }
     g.ache=(g.ache||0)+0.1; if (level && (g.ache>0.25 && away || e>reach+0.03) || e>reach+0.25){ this.drop(l); }
   }
   launch(l){
     const other=this.limbs[l.i^1],c=l.cmd; if (!l.hand && !this.sat && !this.hands.some(h=>h.grip) && (other.swing && !(other.swing.u>0.5 && len(flat(this.v))>1.6) || l.firm>0.3 && !(other.state==='planted'&&(other.firm>0.3||this.t-c.t>0.35)))){ if (this.t-c.t>0.5){ l.cmd=null; } return; }
     l.cmd=null; if (this.energy<tune.step){ return; } l.grip=null; l.offer=null; const from=l.at.slice(),d=dist(from,c.to.p); 
-    l.state='swing'; l.swing={from,to:c.to,u:0,T:clamp(l.hand?0.16+0.35*d:0.16+0.14*d,0.18,0.6)/c.pace,shift:c.shift,...this.route(l,from,c.to,(l.hand?0.05:0.05)+0.05*Math.min(1,d)+0.08*(c.again||0)),again:c.again||0,own:c.own,lead:c.pace<1?0.55:c.own?0.35:0.67,q0:this.tree.world[l.end]}; if (!l.hand){ this.stance=other; }
+    l.state='swing'; l.swing={from,to:c.to,u:0,T:clamp(l.hand?0.16+0.35*d:0.16+0.14*d,0.18,0.6)/c.pace,shift:c.shift,...this.route(l,from,c.to,(l.hand?0.05:0.05)+0.05*Math.min(1,d)+0.08*(c.again||0)),again:c.again||0,own:c.own,lead:c.pace<1?0.55:c.own?0.35:0.67,q0:this.tree.world[l.end]}; if (!l.hand){ this.stance=other; } else if (!c.shift && !c.again){ this.over=this.across(l,c.to.p); }
   }
   swinging(l,dt){
     const w=l.swing; if (w.shift && Math.floor(w.u*w.T*12)!==Math.floor((w.u*w.T+dt)*12)){ const now=this.fit(l,w.to.p,w.to.n,w.to.f),k=this.near(l,w.to.p,w.to.n); if (k.hold && k.cost<now.cost-0.2){ w.to=k; w.bend=k.bend; } } const T=w.to; w.u+=dt/w.T; if (T.k!==undefined){ T.p=mad(this.strands.on(T.k,T.t),T.n,this.strands.segs[T.k].r); } const u=Math.min(w.u,1),s=u*u*(3-2*u),ds=w.u<1?6*u*(1-u)/w.T:0;
@@ -137,7 +147,7 @@ export class Merchant extends Body{
     return {arc,bend:bend===b0&&!to.bend?null:bend,out,room};
   }
   armward(l,p){ const s=this.tree.joint(l.root),m=this.tree.joint(l.mid); return norm(add(norm(sub(p,s)),norm(sub(p,m)))); }
-  take(l,T){ l.state='planted'; l.swing=null; l.aim=null; l.rest=0; l.q=T.q; l.n=T.n; l.mat=T.mat; l.offer=T.offer||null; const r=T.k===undefined?0:this.strands.segs[T.k].r; l.grip={k:T.k,t:T.t,r,p:T.p.slice(),f:T.f,bend:T.bend,round:T.r,local:[-l.side*(palmOut+r),-size.palm,0]}; this.events.push({kind:'grab',l}); }
+  take(l,T){ l.state='planted'; l.swing=null; l.aim=null; l.rest=0; l.landed=this.t; l.q=T.q; l.n=T.n; l.mat=T.mat; l.offer=T.offer||null; const r=T.k===undefined?0:this.strands.segs[T.k].r; l.grip={k:T.k,t:T.t,r,p:T.p.slice(),f:T.f,bend:T.bend,round:T.r,local:[-l.side*(palmOut+r),-size.palm,0]}; this.events.push({kind:'grab',l}); }
   reflex(){
     const feet=this.feet.filter(l=>l.state==='planted'),firm=feet.filter(l=>l.firm>0.3); this.air=this.limbs.some(l=>!l.hand&&l.load>30)||this.hands.some(l=>l.grip)||this.butt>100||this.knees>100?0:this.air+1/120;
     if (feet.length<2 || !firm.length || this.butt>50 || this.knees>50 || this.hands.some(l=>l.grip&&l.q>0.5) || this.limbs.some(l=>l.swing||l.cmd) || this.sat || this.low>0.4 || this.pair(feet[0])){ return; }
@@ -163,10 +173,10 @@ export class Merchant extends Body{
   }
   posture(dt){
     const T=this.tree,p=this.pose,view=this.view,twist=clamp(wrap(view.yaw-yawOf(T.dir(0,[0,0,-1]))),-0.7,0.7)*(this.hands.some(l=>this.grasp(l))?0.15:0.45),bow=clamp(view.pitch+0.25,-1.2,0.6)*0.32-0.35*this.low; p[1]=spun(twist/2,bow/2); p[2]=spun(twist/2,bow/2);
-    const chest=T.world[part.chest],head=quat.log(quat.mul(quat.back(chest),spun(view.yaw,view.pitch*0.8))); p[3]=quat.exp(...limit(head,1.15));
+    const chest=T.world[part.chest],head=quat.log(quat.mul(quat.back(chest),spun(view.yaw,view.pitch))); p[3]=quat.exp(...limit(head,1.15));
     const back=Math.atan2(T.dir(0,[0,0,-1])[1],T.dir(0,up)[1]),prone=smooth(0.2,1.1,-back),fore=mad(this.pelvis,forward(this.turnTo),0.5),under=this.sat&&this.soup.supports(fore[0],fore[2]).filter(h=>h.y<fore[1]+0.4).at(-1),knee=under?clamp(0.8-1.6*(fore[1]-under.y-0.05),0,1):0;
     for (const l of this.limbs){
-      if (this.sat && !l.hand && l.firm>0.3){ for (const i of [l.root,l.mid,l.end]){ p[i]=links[i].hinge?T.angle[i]:T.rel[i]; } continue; }
+      if (this.sat && !l.hand && l.firm>0.3 && !this.over){ for (const i of [l.root,l.mid,l.end]){ p[i]=links[i].hinge?T.angle[i]:T.rel[i]; } continue; }
       if (this.sat && !l.hand){ p[l.root]=quat.exp(mix(Math.max(1.2,1.57+knee-back),0.1,prone),0,l.side*0.12); p[l.mid]=mix(1.5,0.3,prone); p[l.end]=quat.exp(...mul(limit(quat.log(quat.mul(quat.back(T.world[l.mid]),soleFrame(l.n,forward(this.turnTo)))),0.8),1-prone)); continue; }
       if (!l.hand){ p[l.root]=quat.exp(0.15,0,l.side*0.06); p[l.mid]=0.25; p[l.end]=[1,0,0,0]; continue; }
       const leg=T.angle[this.limbs[l.i+2].mid],thigh=quat.log(T.rel[this.limbs[l.i+2].root])[0]; p[l.root]=this.sat?quat.exp(mix(Math.max(-0.7,0.1-back),0.3,prone),0,l.side*mix(0.25,1.2,prone)):quat.mul(quat.exp(clamp(0.12-0.9*(thigh-0.15),-0.5,0.7),0,0),quat.exp(0,0,l.side*0.2)); p[l.mid]=this.sat?mix(0.35,1.6,prone):0.35+0.25*clamp(-(thigh-0.15),0,1); p[l.end]=quat.exp(0,l.side*0.5,0);
