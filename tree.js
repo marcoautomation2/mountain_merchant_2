@@ -77,6 +77,7 @@ export class Tree{
     const {V,W,C,axis,from}=this; V.fill(0); W.fill(0);
     for (let i=0;i<count;i++){ const o=i*3; for (let a=0;a<3;a++){ V[o+a]=u[a]; } const line=links[i].line; for (let j=3;j<line.length;j++){ const d=line[j],e=d*3,k=u[d],ax=axis[e]*k,ay=axis[e+1]*k,az=axis[e+2]*k,x=C[o]-from[e],y=C[o+1]-from[e+1],z=C[o+2]-from[e+2]; W[o]+=ax; W[o+1]+=ay; W[o+2]+=az; V[o]+=ay*z-az*y; V[o+1]+=az*x-ax*z; V[o+2]+=ax*y-ay*x; } }
   }
+  kinetic(){ let e=0; for (let i=0;i<count;i++){ const o=i*3,m=this.mass[i],{V,W}=this; e+=0.5*m*(V[o]**2+V[o+1]**2+V[o+2]**2+links[i].gyr**2*(W[o]**2+W[o+1]**2+W[o+2]**2)); } return e; }
   centre(){ let m=0; const c=[0,0,0],v=[0,0,0]; for (let i=0;i<count;i++){ const k=this.mass[i]; m+=k; for (let a=0;a<3;a++){ c[a]+=k*this.C[i*3+a]; v[a]+=k*this.V[i*3+a]; } } return {c:c.map(x=>x/m),v:v.map(x=>x/m),m}; }
   save(){ return {pos:this.pos.slice(),rel:this.rel.map(q=>q.slice()),angle:Array.from(this.angle)}; }
   load(s){ this.pos=s.pos.slice(); this.rel=s.rel.map(q=>q.slice()); this.angle.set(s.angle); this.place(); }
