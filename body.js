@@ -74,7 +74,7 @@ export class Body{
   spot(g){ return g.k!==undefined?this.strands.on(g.k,g.t):g.folk?g.p:g.p; }
   grips(h){
     const {tree:T,sys,strands:S}=this; for (const l of this.limbs){ const g=l.grip; if (!g){ continue; }
-      const p=T.at(l.end,g.local),q=this.spot(g),e=sub(q,p),F=1100*l.q*h; g.rows=[];
+      const p=T.at(l.end,g.local),q=this.spot(g),e=sub(q,p),F=1500*l.q*h; g.rows=[];
       for (let a=0;a<3;a++){ const d=[0,0,0]; d[a]=1; const r=sys.add(clamp(e[a]/h*0.2,-0.5,0.5),-F,F,0.0015,-1,0,(g.push?.[a]||0)*0.9); T.linear(sys.J,r*dofs,l.end,...p,...d,1); if (g.k!==undefined){ const s=S.segs[g.k]; sys.node(r,s.a,...mul(d,g.t-1)); sys.node(r,s.b,...mul(d,-g.t)); } g.rows.push(r); }
       if (g.k===undefined || S.segs[g.k].strand.kind!=='rope'){ continue; } const s=S.segs[g.k].strand,len0=s.length[S.segs[g.k].i]+g.t*S.segs[g.k].l; for (const [on,node,L] of [[s.ends[0],s.first,len0],[s.ends[1],s.first+s.n-1,s.length.at(-1)-len0]]){ if (!on){ continue; } const a=S.at(node),d=sub(p,a),m=len(d); if (m<L-0.25 || m<0.05){ continue; } const r=sys.add(-Math.max((L-m)/h,-0.4),0,1e9); T.linear(sys.J,r*dofs,l.end,...p,...mul(d,-1/m),1); g.taut??=[]; }
     }
@@ -92,6 +92,7 @@ export class Body{
   toward(link,q){ return quat.log(quat.mul(q,quat.back(this.tree.world[link]))); }
   goalOf(l){ return l.aim||(!l.hand&&l.state==='planted'&&l.firm<0.3&&l.spot&&dist(this.tree.joint(l.root),l.spot.p)<0.92?{p:l.spot.p,v:[0,0,0],q:l.spot.q}:null); }
   fold(l,aim){ const T=this.tree,up=links[l.mid].at[1],low=links[l.end].at[1],end=sub(aim.p,sub(l.at,T.joint(l.end))),d=clamp(dist(T.joint(l.root),end),0.12,-up-low-0.004),c=(d*d-up*up-low*low)/(2*up*low); return Math.max(0.12,Math.acos(clamp(c,-1,1))); }
+  elbow(l,r,p,dir){ const a=links[l.mid].at[1],b=links[l.end].at[1],e=sub(p,r),h=clamp(len(e),0.08,-a-b-0.01),x=(h*h+a*a-b*b)/(2*h),n=norm(e); return mad(mad(r,n,x),norm(onPlane(dir,n)),Math.sqrt(Math.max(0,a*a-x*x))); }
   supports(){ return this.limbs.filter(l=>l.hand?l.grip:l.state==='planted'&&l.firm>0.3); }
   muscles(h){
     const {tree:T,sys}=this,all=this.supports(),P=this.pelvis,total=all.reduce((a,l)=>a+(l.hand?0.5:1),0)||1,strength=this.sat?0.25:1,lift=this.sat&&dist(this.goal,P)<0.02?0:1,axes=[[1,0,0],[0,1,0],[0,0,1]];
@@ -105,6 +106,7 @@ export class Body{
     });
     for (const l of this.limbs){
       const base=l.hand?part.chest:0,aim=this.goalOf(l); if (aim){ const p=l.at,want=limit(add(mul(sub(aim.p,p),1/0.045),aim.v),l.hand?4:6),v=T.speed(base,p); for (let a=0;a<3;a++){ this.relative(l.end,base,p,axes[a],l.hand?1.4:l.aim?1.5:1,want[a]-v[a]); } }
+      if (aim?.bend){ const p=T.joint(l.mid),want=limit(mul(sub(this.elbow(l,T.joint(l.root),add(aim.p,sub(T.joint(l.end),l.at)),aim.bend),p),1/0.08),5),v=T.speed(base,p); for (let a=0;a<3;a++){ this.relative(l.mid,base,p,axes[a],0.6,want[a]-v[a]); } }
       const face=aim?.q||l.keep; if (face){ const e=limit(mul(this.toward(l.end,face),1/0.1),9),v=T.spin(l.mid),k=l.hand?0.02:0.05; for (let a=0;a<3;a++){ this.turned(l.end,l.mid,axes[a],k,e[a]-v[a]); } }
     }
   }
