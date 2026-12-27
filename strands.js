@@ -1,4 +1,4 @@
-import {dist,add,sub,mad,norm} from './vec.js';
+import {dist,add,sub,mad,norm,dot} from './vec.js';
 import {pair,share} from './contact.js';
 const g=9.81;
 export class Strands{
@@ -13,6 +13,7 @@ export class Strands{
     for (const s of this.all){ let r=0; const c=this.at(s.first+(s.n>>1)); for (let i=0;i<s.n;i++){ r=Math.max(r,dist(c,this.at(s.first+i))); } s.mid=c; s.reach=s.kind==='rope'?this.segs.slice(s.seg,s.seg+s.n-1).reduce((a,q)=>a+q.l,0):r; s.length=[0]; for (let i=1;i<s.n;i++){ s.length.push(s.length[i-1]+this.segs[s.seg+i-1].l); } } return this;
   }
   at(i){ return [this.p[i*3],this.p[i*3+1],this.p[i*3+2]]; }
+  along(k,t,far,way){ let s=this.segs[k],left=far*Math.sign(dot(sub(this.at(s.b),this.at(s.a)),way)||1); for (;;){ const x=t+left/s.l,step=x<0?-1:1,next=this.segs[k+step]; if (x>=0&&x<=1 || next?.strand!==s.strand){ return {k,t:Math.max(0,Math.min(1,x))}; } left-=((step>0?1:0)-t)*s.l; k+=step; t=step>0?0:1; s=next; } }
   on(k,t){ const s=this.segs[k],a=s.a*3,b=s.b*3,p=this.p; return [0,1,2].map(i=>p[a+i]+(p[b+i]-p[a+i])*t); }
   wake(c,held){ this.live=this.all.filter(s=>{ const r=s.reach+1.3,m=s.mid; s.near=(c[0]-m[0])**2+(c[1]-m[1])**2+(c[2]-m[2])**2<r*r||held.has(s); if (s.near){ s.awake=1.5; } return s.awake>0; }); }
   begin(h){

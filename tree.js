@@ -59,6 +59,8 @@ export class Tree{
   dir(i,q){ const R=this.R,k=i*9,x=q[0],y=q[1],z=q[2]; return [R[k]*x+R[k+1]*y+R[k+2]*z,R[k+3]*x+R[k+4]*y+R[k+5]*z,R[k+6]*x+R[k+7]*y+R[k+8]*z]; }
   inner(i,v){ const R=this.R,k=i*9,x=v[0],y=v[1],z=v[2]; return [R[k]*x+R[k+3]*y+R[k+6]*z,R[k+1]*x+R[k+4]*y+R[k+7]*z,R[k+2]*x+R[k+5]*y+R[k+8]*z]; }
   bent(i){ return Math.min(1,Math.max(0,(1+this.inner(links[i].parent,this.dir(i,[0,-1,0]))[1])/0.7)); }
+  room(i){ const l=links[i]; if (l.hinge){ return l.range[1]-this.angle[i]; } const {w,low,high}=this.twist(i); return Math.min(w-low,high-w,...l.cones.map(c=>{ const a=this.dir(i,c.of),b=this.dir(l.parent,c.dir); return Math.acos(Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])))-c.angle; })); }
+  about(i){ const v=this.dir(i,[0,1,0]),t=links[i].name==='upper'||links[i].name==='thigh'?0.9:0,u=this.dir(links[i].parent,[0,Math.cos(t),Math.sin(t)]),k=1/Math.max(0.02,1+v[0]*u[0]+v[1]*u[1]+v[2]*u[2]); return v.map((x,a)=>(x+u[a])*k); }
   twist(i){ const l=links[i],k=this.bent(i),q=l.name==='upper'||l.name==='thigh'?quat.mul(quat.exp(-0.9,0,0),this.rel[i]):this.rel[i],a=2*Math.atan2(q[2],q[0]),w=a-2*Math.PI*Math.round(a/(2*Math.PI)); return {w,k,low:l.twist[0]+l.more[0]*k,high:l.twist[1]+l.more[1]*k}; }
   joint(i){ return [this.O[i*3],this.O[i*3+1],this.O[i*3+2]]; }
   speed(i,p){ const {V,W,C}=this,o=i*3,x=p[0]-C[o],y=p[1]-C[o+1],z=p[2]-C[o+2]; return [V[o]+W[o+1]*z-W[o+2]*y,V[o+1]+W[o+2]*x-W[o]*z,V[o+2]+W[o]*y-W[o+1]*x]; }
