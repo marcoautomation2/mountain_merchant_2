@@ -13,9 +13,9 @@ You need a desktop browser, a keyboard and a mouse.
 - Left and right mouse button: left arm and right arm.
 - Hold, look at the place to reach, release. A short press goes back, a long press goes far ahead.
 - To walk, alternate `A` and `D` at a steady pace: a third of a second each is a brisk walk, slower presses walk slower. Presses under a fifth of a second walk backward.
-- After a fall you stay on the ground. Tap both feet together to stand up.
 - Rock with an edge, trunks, branches, thick grass and ropes can be held.
-- Both feet together: hold briefly to lower the stance, hold longer to sit, tap to stand up, tap while standing to jump.
+- Both feet together: hold briefly to lower the stance, hold for about a second and a half to sit down, tap to stand up, tap while standing to jump.
+- After a fall the body stays down, sitting or lying, until both feet are tapped. On the floor each key moves one limb: look at the place, even behind you, and place hands and feet one at a time. With both hands on the ground, hold both mouse buttons to drag the body towards the hands.
 - Both hands holding: hold both mouse buttons to pull the body up to the hands, tap to let go.
 - On a steep wall a foot can press on bare rock while a hand holds.
 - To finish a wall, put both hands on the ground above the edge, move them forward, and bring one foot up at a time.
