@@ -1,9 +1,9 @@
 const w=new Float64Array(3);
 export class Touch{
-  constructor(){ this.n=0; this.list=[]; this.min=1; this.low=[]; this.found=new Int32Array(20000); }
+  constructor(){ this.n=0; this.list=[]; this.min=1; this.soft=0; this.low=[]; this.found=new Int32Array(20000); }
   clear(){ this.n=0; this.min=1; this.low.fill(1); }
   add(d,cap,s,other,so,nx,ny,nz,px,py,pz,mat,key,kind){
-    if (kind===2){ if (!(d>=this.low[cap])){ this.low[cap]=d; } } else if (d<this.min){ this.min=d; this.worst=[kind,cap,other]; }
+    if (kind===2){ if (!(d>=this.low[cap])){ this.low[cap]=d; } } else if (d+(kind===3?this.soft:0)<this.min){ this.min=d+(kind===3?this.soft:0); this.worst=[kind,cap,other]; }
     const c=this.list[this.n]??={}; this.n++; c.d=d; c.cap=cap; c.s=s; c.other=other; c.so=so; c.nx=nx; c.ny=ny; c.nz=nz; c.px=px; c.py=py; c.pz=pz; c.mat=mat; c.key=key; c.kind=kind;
   }
   end(soup,t,cap,s,x,y,z,r,reach,kind){
@@ -16,14 +16,17 @@ export class Touch{
     const nx=x-qx,ny=y-qy,nz=z-qz,l=Math.sqrt(nx*nx+ny*ny+nz*nz); if (l-r>reach || l<1e-9){ return; }
     if (e<0){ const N=soup.normal,k=t*3; if (nx*N[k]+ny*N[k+1]+nz*N[k+2]<0){ return; } }
     for (const g of [e,f]){ if (g>=0 && soup.joined[t*3+g]){ const M=soup.mate,k=t*9+g*3; if (nx*M[k]+ny*M[k+1]+nz*M[k+2]>1e-7*l){ return; } } }
-    this.add(l-r,cap,s,-1,0,nx/l,ny/l,nz/l,qx,qy,qz,t,(kind*256+cap)*4194304+t*8+(s>0.5?1:0),kind);
+    this.add(l-r,cap,s,-1,0,nx/l,ny/l,nz/l,qx,qy,qz,t,(kind*256+cap)*4194304+t*16+(s>0.5?1:0),kind);
   }
   side(soup,t,cap,E,o,r,reach,kind){
     const P=soup.pos; for (let g=0;g<3;g++){ if (soup.joined[t*3+g]===2){ continue; }
       const i=t*9+g*3,j=t*9+(g+1)%3*3; if (P[i]*7+P[i+1]*3+P[i+2]>P[j]*7+P[j+1]*3+P[j+2] && soup.joined[t*3+g]){ continue; }
-      const l=pair(E[o],E[o+1],E[o+2],E[o+3],E[o+4],E[o+5],P[i],P[i+1],P[i+2],P[j],P[j+1],P[j+2]); if (l-r>reach || w[0]<=0.001 || w[0]>=0.999 || l<1e-9){ continue; }
-      const s=w[0],k=w[1],qx=P[i]+(P[j]-P[i])*k,qy=P[i+1]+(P[j+1]-P[i+1])*k,qz=P[i+2]+(P[j+2]-P[i+2])*k,nx=(E[o]+(E[o+3]-E[o])*s-qx)/l,ny=(E[o+1]+(E[o+4]-E[o+1])*s-qy)/l,nz=(E[o+2]+(E[o+5]-E[o+2])*s-qz)/l;
-      this.add(l-r,cap,s,-1,0,nx,ny,nz,qx,qy,qz,t,(kind*256+cap)*4194304+t*8+2+g,kind);
+      if (pair(E[o],E[o+1],E[o+2],E[o+3],E[o+4],E[o+5],P[i],P[i+1],P[i+2],P[j],P[j+1],P[j+2])-r>reach){ continue; } const s0=w[0],k0=w[1],all=w[2]<0.06?3:1;
+      for (let m=0;m<all;m++){
+        const k=m===0?k0:m-1; if (m && Math.abs(k-k0)<0.02){ continue; } const qx=P[i]+(P[j]-P[i])*k,qy=P[i+1]+(P[j+1]-P[i+1])*k,qz=P[i+2]+(P[j+2]-P[i+2])*k,s=m===0?s0:along(E,o,qx,qy,qz); if (s<=0.001 || s>=0.999){ continue; }
+        const nx=E[o]+(E[o+3]-E[o])*s-qx,ny=E[o+1]+(E[o+4]-E[o+1])*s-qy,nz=E[o+2]+(E[o+5]-E[o+2])*s-qz,l=Math.sqrt(nx*nx+ny*ny+nz*nz); if (l-r>reach || l<1e-9){ continue; }
+        this.add(l-r,cap,s,-1,k,nx/l,ny/l,nz/l,qx,qy,qz,t,(kind*256+cap)*4194304+t*16+2+g+m*3,kind);
+      }
     }
   }
   world(soup,cap,E,o,r,reach,kind){
@@ -31,14 +34,18 @@ export class Touch{
     for (let i=0;i<n;i++){ const t=this.found[i]; this.end(soup,t,cap,0,E[o],E[o+1],E[o+2],r,reach,kind); this.end(soup,t,cap,1,E[o+3],E[o+4],E[o+5],r,reach,kind); this.side(soup,t,cap,E,o,r,reach,kind); }
   }
   both(a,A,i,ra,b,B,j,rb,reach,kind){
-    const l=pair(A[i],A[i+1],A[i+2],A[i+3],A[i+4],A[i+5],B[j],B[j+1],B[j+2],B[j+3],B[j+4],B[j+5]); if (l-ra-rb>reach){ return; }
-    const s=w[0],t=w[1],qx=B[j]+(B[j+3]-B[j])*t,qy=B[j+1]+(B[j+4]-B[j+1])*t,qz=B[j+2]+(B[j+5]-B[j+2])*t,nx=(A[i]+(A[i+3]-A[i])*s-qx)/l,ny=(A[i+1]+(A[i+4]-A[i+1])*s-qy)/l,nz=(A[i+2]+(A[i+5]-A[i+2])*s-qz)/l;
-    this.add(l-ra-rb,a,s,b,t,nx,ny,nz,qx+nx*rb,qy+ny*rb,qz+nz*rb,'body',(kind*256+a)*4194304+b,kind);
+    const R=ra+rb; if (pair(A[i],A[i+1],A[i+2],A[i+3],A[i+4],A[i+5],B[j],B[j+1],B[j+2],B[j+3],B[j+4],B[j+5])-R>reach){ return; } const s0=w[0],t0=w[1],all=w[2]<0.12?5:1;
+    for (let m=0;m<all;m++){
+      const e=(m-1&1)*3,s=m===0?s0:m<3?m-1:along(A,i,B[j+e],B[j+e+1],B[j+e+2]),t=m===0?t0:m<3?along(B,j,A[i+e],A[i+e+1],A[i+e+2]):m-3; if (m && Math.abs(s-s0)<0.03 && Math.abs(t-t0)<0.03){ continue; }
+      const qx=B[j]+(B[j+3]-B[j])*t,qy=B[j+1]+(B[j+4]-B[j+1])*t,qz=B[j+2]+(B[j+5]-B[j+2])*t; let nx=A[i]+(A[i+3]-A[i])*s-qx,ny=A[i+1]+(A[i+4]-A[i+1])*s-qy,nz=A[i+2]+(A[i+5]-A[i+2])*s-qz; const l=Math.sqrt(nx*nx+ny*ny+nz*nz); if (l-R>reach){ continue; } nx/=l; ny/=l; nz/=l;
+      this.add(l-R,a,s,b,t,nx,ny,nz,qx+nx*rb,qy+ny*rb,qz+nz*rb,'body',(kind*256+a)*4194304+b*8+m,kind);
+    }
   }
 }
+const along=(E,o,x,y,z)=>{ const a=E[o+3]-E[o],b=E[o+4]-E[o+1],c=E[o+5]-E[o+2],k=((x-E[o])*a+(y-E[o+1])*b+(z-E[o+2])*c)/(a*a+b*b+c*c); return k<0?0:k>1?1:k; };
 export const share=w;
 export const pair=(ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz)=>{
   const ux=bx-ax,uy=by-ay,uz=bz-az,vx=dx-cx,vy=dy-cy,vz=dz-cz,rx=ax-cx,ry=ay-cy,rz=az-cz,a=ux*ux+uy*uy+uz*uz,e=vx*vx+vy*vy+vz*vz,f=vx*rx+vy*ry+vz*rz,c=ux*rx+uy*ry+uz*rz,b=ux*vx+uy*vy+uz*vz,den=a*e-b*b;
-  let s=den>1e-12*a*e?(b*f-c*e)/den:0.5; s=s<0?0:s>1?1:s; let t=(b*s+f)/e; if (t<0){ t=0; s=-c/a; } else if (t>1){ t=1; s=(b-c)/a; } s=s<0?0:s>1?1:s; w[0]=s; w[1]=t;
+  let s=den>1e-12*a*e?(b*f-c*e)/den:0.5; s=s<0?0:s>1?1:s; let t=(b*s+f)/e; if (t<0){ t=0; s=-c/a; } else if (t>1){ t=1; s=(b-c)/a; } s=s<0?0:s>1?1:s; w[0]=s; w[1]=t; w[2]=den/(a*e);
   return Math.sqrt((rx+ux*s-vx*t)**2+(ry+uy*s-vy*t)**2+(rz+uz*s-vz*t)**2);
 };

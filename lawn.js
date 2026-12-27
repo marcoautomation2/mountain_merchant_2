@@ -5,7 +5,7 @@ export class Lawn{
   constructor(T,scene,world,tone){
     this.T=T; const rnd=random(5),S=world.strands,held=this.held=S.all.filter(s=>s.kind==='grass'),rows=[]; held.forEach((s,i)=>{ s.row=i+1; });
     const blade=(x,y,z,h,w,lean,row,c)=>rows.push([x,y,z,rnd()*6.283,h,lean,w,row,c]);
-    for (const s of held){ const [x,y,z]=S.at(s.first),{wide,high}=s.data,n=34; for (let k=0;k<n;k++){ const a=k*2.4,r=wide*0.55*Math.sqrt(k/n),far=Math.sqrt(k/n); rows.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r,-a+(rnd()-0.5)*0.9,high*(1.12-0.4*far*rnd()),0.12+0.75*far*(0.6+0.6*rnd()),0.0065+0.003*rnd(),s.row,[0.44+0.14*rnd(),0.50+0.08*rnd(),0.17]]); } }
+    for (const s of held){ const [x,y,z]=S.at(s.first),{wide,high}=s.data,n=34; for (let k=0;k<n;k++){ const a=k*2.4,r=wide*0.55*Math.sqrt(k/n),far=Math.sqrt(k/n); rows.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r,-a+(rnd()-0.5)*0.9,high*(1.12-0.4*far*rnd()),0.12+0.75*far*(0.6+0.6*rnd()),0.0065+0.003*rnd(),s.row,[0.27+0.12*rnd(),0.40+0.09*rnd(),0.13]]); } }
     for (const [x,y,z,k] of world.tufts){ const lush=noise(x*0.5,3,z*0.5),n=12; for (let i=0;i<n;i++){ const a=rnd()*6.283,r=0.2*Math.sqrt(rnd()); blade(x+Math.cos(a)*r,y-0.01,z+Math.sin(a)*r,(0.05+0.09*rnd())*(1+0.5*lush),0.004+0.002*rnd(),0.2+0.7*rnd(),0,[0.33+0.13*k+0.06*lush,0.42+0.08*rnd(),0.16]); } }
     const g=new T.InstancedBufferGeometry(),p=[],idx=[],steps=5; for (let k=0;k<=steps;k++){ const t=k/steps,w=(1-t*t*0.92)*(0.7+0.6*Math.min(1,t*3)); p.push(-w,t,0,w,t,0); if (k){ const a=k*2; idx.push(a-2,a-1,a,a-1,a+1,a); } }
     g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3===2?1:0),3)); g.setIndex(idx); g.instanceCount=rows.length;

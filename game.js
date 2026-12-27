@@ -68,7 +68,6 @@ const map=()=>{
 const words=['left arm','right arm','left foot','right foot'];
 const hud=()=>{
   if (!$('map').hidden){ map(); } b.limbs.slice(0,2).forEach((l,i)=>{ const w=l.grip?'holding':words[i],e=pads[i].children[1]; if (e.textContent!==w){ e.textContent=w; } });
-  
   b.limbs.forEach((l,i)=>{ const s=l.press!==null?'aim':l.state==='swing'||l.cmd?'swing':l.state; if (pads[i].dataset.s!==s){ pads[i].dataset.s=s; } pads[i].style.setProperty('--load',Math.min(1,l.load/900).toFixed(2)); });
   $('note').textContent=b.t<noteTill?note:'';
 };
