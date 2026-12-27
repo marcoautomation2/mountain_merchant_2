@@ -3,7 +3,7 @@ const deg=Math.PI/180,cone=(dir,angle)=>{ const l=Math.hypot(...dir); return {di
 const arm=s=>[
   {name:'upper',parent:2,at:[s*size.shoulderSide,0.18,0],mass:2.6,com:[0,-0.14,0],gyr:0.1,caps:[[[0,-0.03,0],[0,-0.3,0],0.044]],cones:[cone([0,0.25,1],42),cone([-s,0.1,0.75],48),cone([-s,1,0.2],25)],twist:[-1.7,1.7],rest:0.6},
   {name:'fore',hinge:1,at:[0,-size.upperArm,0],mass:1.5,com:[0,-0.13,0],gyr:0.08,caps:[[[0,0,0],[0,-0.25,0],0.036]],range:[0.06,2.45],rest:0.4},
-  {name:'hand',at:[0,-size.foreArm,0],mass:0.6,com:[0,-0.08,0],gyr:0.05,caps:[[[0,-0.045,0],[0,-0.135,0],0.026]],cones:[cone([0,0,1],28),cone([0,0,-1],28),cone([1,0,0],48),cone([-1,0,0],48)],twist:[-1.5,1.5],rest:0.5},
+  {name:'hand',at:[0,-size.foreArm,0],mass:0.6,com:[0,-0.08,0],gyr:0.05,caps:[[[0,-0.045,0],[0,-0.135,0],0.026]],cones:[cone([0,0,1],28),cone([0,0,-1],28),cone([1,0,0],48),cone([-1,0,0],48),cone([0,1,0],118)],twist:[-1.5,1.5],rest:0.5},
 ];
 const leg=s=>[
   {name:'thigh',parent:0,at:[s*size.hipSide,0,0],mass:8,com:[0,-0.2,0],gyr:0.14,caps:[[[0,-0.06,0],[0,-0.44,0],0.066]],cones:[cone([0,0,1],62),cone([-s,0,0.1],62),cone([0,1,0],42),cone([s,0.5,0.5],35)],twist:s>0?[-1.25,0.6]:[-0.6,1.25],rest:1},
@@ -14,7 +14,7 @@ export const links=[
   {name:'pelvis',parent:-1,at:[0,0,0],mass:12,com:[0,0.03,0.02],gyr:0.12,caps:[[[-0.055,0.035,0.02],[0.055,0.035,0.02],0.1]]},
   {name:'waist',parent:0,at:[0,0.12,0],mass:11,com:[0,0.08,0],gyr:0.12,caps:[[[-0.05,0.07,0.005],[0.05,0.07,0.005],0.105]],cones:[cone([0,0,1],55),cone([0,0,-1],68),cone([1,0,0],64),cone([-1,0,0],64)],twist:[-0.45,0.45],rest:3},
   {name:'chest',parent:1,at:[0,0.17,0],mass:16,com:[0,0.11,0],gyr:0.15,caps:[[[-0.07,0.09,0],[0.07,0.09,0],0.115]],cones:[cone([0,0,1],55),cone([0,0,-1],68),cone([1,0,0],64),cone([-1,0,0],64)],twist:[-0.5,0.5],rest:3},
-  {name:'head',parent:2,at:[0,0.25,0],mass:5,com:[0,0.1,-0.02],gyr:0.09,caps:[[[0,0.12,-0.01],[0,0.17,-0.02],0.098]],cones:[cone([0,0,1],32),cone([0,0,-1],36),cone([1,0,0],52),cone([-1,0,0],52)],twist:[-1.3,1.3],rest:1},
+  {name:'head',parent:2,at:[0,0.25,0],mass:5,com:[0,0.1,-0.02],gyr:0.09,caps:[[[0,0.12,-0.01],[0,0.17,-0.02],0.098]],cones:[cone([0,0,1],32),cone([0,0,-1],36),cone([1,0,0],52),cone([-1,0,0],52),cone([0,1,0],118)],twist:[-1.3,1.3],rest:1},
   ...arm(-1),...arm(1),...leg(-1),...leg(1),
   {name:'pack',parent:2,weld:true,at:[0,0,0],mass:12,com:[0,0.06,0.25],gyr:0.18,caps:[[[-0.09,-0.1,0.24],[-0.09,0.22,0.24],0.095],[[0.09,-0.1,0.24],[0.09,0.22,0.24],0.095]]},
 ];

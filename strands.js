@@ -1,4 +1,5 @@
 import {dist,add,sub,mul,mad,norm} from './vec.js';
+import {pair,share} from './contact.js';
 const g=9.81,grow=(a,n,fill)=>{ for (let i=0;i<n;i++){ a.push(fill); } };
 export class Strands{
   constructor(){ this.all=[]; this.p=[]; this.rest=[]; this.m=[]; this.stiff=[]; this.segs=[]; }
@@ -32,6 +33,10 @@ export class Strands{
   move(h){ const {p,U,v}=this; for (const s of this.live){ for (let j=s.first*3;j<(s.first+s.n)*3;j++){ p[j]+=U[j]*h; } } }
   carry(){ const {U,v}=this; for (const s of this.live){ for (let j=s.first*3;j<(s.first+s.n)*3;j++){ v[j]=U[j]; } } }
   ends(){ const {p,E,segs}=this; for (const s of this.live){ for (let k=s.seg;k<s.seg+s.n-1;k++){ const a=segs[k].a*3,b=segs[k].b*3; for (let i=0;i<3;i++){ E[k*6+i]=p[a+i]; E[k*6+3+i]=p[b+i]; } } } }
+  ray(o,d,max){
+    let far=max; for (const s of this.all){ if (dist(o,s.mid)>s.reach+max){ continue; } for (let k=s.seg;k<s.seg+s.n-1;k++){ const q=this.segs[k],m=pair(...o,...mad(o,d,max),...this.at(q.a),...this.at(q.b)),t=share[0]*max; if (m<q.r+(s.kind==='grass'?0.05:0.012)+t*0.012 && t>0.12 && t<far){ far=t; } } }
+    return far<max?far:null;
+  }
   nearest(q,r,skip=()=>false){
     let best=null,d=r; for (const s of this.all){ if (skip(s) || dist(q,s.mid)>s.reach+r){ continue; } for (let k=s.seg;k<s.seg+s.n-1;k++){ const a=this.at(this.segs[k].a),b=this.at(this.segs[k].b),e=sub(b,a),l=e[0]**2+e[1]**2+e[2]**2,t=Math.max(0,Math.min(1,((q[0]-a[0])*e[0]+(q[1]-a[1])*e[1]+(q[2]-a[2])*e[2])/l)),c=mad(a,e,t),m=dist(c,q)-this.segs[k].r; if (m<d && !(s.kind==='grass'&&k===s.seg&&t<0.3)){ d=m; best={k,t,p:c,d:m,along:norm(e),strand:s,r:this.segs[k].r,mat:s.mat}; } } }
     return best;

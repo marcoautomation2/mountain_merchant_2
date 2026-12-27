@@ -41,14 +41,16 @@ const makeFoot=(side,ghost)=>{
 const makeHand=(side,ghost)=>{
   const g=new T.Group(),skin=ghost||cloth(colors.skin,0.04,{roughness:0.7}),fingers=[];
   const palm=new T.Mesh(new T.SphereGeometry(1,16,12),skin); palm.scale.set(0.046,0.019,0.056); palm.position.set(0,0.018,0.012); g.add(palm);
-  const bone=(parent,l,r)=>{ const m=new T.Mesh(new T.CapsuleGeometry(r,l,4,8),skin); m.rotation.x=Math.PI/2; m.position.z=-l/2; parent.add(m); const end=new T.Group(); end.position.z=-l; parent.add(end); return end; };
+  const rays=[],bone=(parent,l,r)=>{ const m=new T.Mesh(new T.CapsuleGeometry(r,l,4,8),skin); m.rotation.x=Math.PI/2; m.position.z=-l/2; parent.add(m); const end=new T.Group(); end.position.z=-l; parent.add(end); return end; };
   for (let k=0;k<4;k++){
     const root=new T.Group(),l=[0.88,1,0.95,0.78][k]; root.position.set((k-1.5)*0.0195*side*-1,0.018,-0.034); root.rotation.order='YXZ'; root.rotation.y=(1.5-k)*0.07*side; g.add(root);
-    const a=bone(root,0.036*l,0.0088),b=bone(a,0.026*l,0.0081); bone(b,0.018*l,0.0074); fingers.push([root,a,b]);
+    const a=bone(root,0.036*l,0.0088),b=bone(a,0.026*l,0.0081); bone(b,0.018*l,0.0074); fingers.push([root,a,b]); rays.push({at:[(k-1.5)*0.0195*side*-1,0.018,-0.034],yaw:(1.5-k)*0.07*side,l:[0.036*l,0.026*l,0.018*l],r:0.0085});
   }
   const thumb=new T.Group(); thumb.position.set(-side*0.034,0.0165,0.012); thumb.rotation.y=side*0.75; g.add(thumb); const t=bone(thumb,0.034,0.0102); bone(t,0.026,0.009);
-  g.curl=c=>{ fingers.forEach((f,i)=>{ const k=c[i]; f[0].rotation.x=-k*0.55; f[1].rotation.x=-k*1.05; f[2].rotation.x=-k*0.8; }); };
-  t.rotation.y=side*0.35;
+  thumb.rotation.order='YXZ'; fingers.push([thumb,t]); rays.push({at:[-side*0.034,0.0165,0.012],yaw:side*1.05,l:[0.034,0.026],r:0.01});
+  g.bend=a=>fingers.forEach((f,i)=>{ f[0].rotation.y=rays[i].yaw; f.forEach((j,k)=>{ j.rotation.x=-a[i][k]; }); });
+  g.wrap=gap=>rays.map(({at,yaw,l,r})=>{ let p=at,sum=0; return l.map((d,k)=>{ const tip=a=>mad(p,[-Math.sin(yaw)*Math.cos(sum+a),-Math.sin(sum+a),-Math.cos(yaw)*Math.cos(sum+a)],d),free=a=>gap(tip(a))>r && gap(lerp(p,tip(a),0.5))>r; let a=k?0:-0.6; const most=[1.35,1.75,1.1][k]; while (a<most && free(a+0.06)){ a+=0.06; } if (a>=most){ a=most*0.75; } p=tip(a); sum+=a; return a; }); });
+  g.rest=rays.map(r=>r.l.map((d,k)=>[0.22,0.32,0.22][k])); g.bend(g.rest);
   return shadow(g);
 };
 const pipe=(rows,mat,squash=1)=>{ const m=new T.Mesh(new T.LatheGeometry(rows.map(([r,y])=>new T.Vector2(Math.max(r,1e-4),y)),20),mat); m.scale.z=squash; m.castShadow=m.receiveShadow=true; return m; };
@@ -139,20 +141,27 @@ export class View{
   pose(b){ const {R,O}=b.tree; this.bones.forEach((o,i)=>{ const k=i*9; o.matrix.set(R[k],R[k+1],R[k+2],O[i*3],R[k+3],R[k+4],R[k+5],O[i*3+1],R[k+6],R[k+7],R[k+8],O[i*3+2],0,0,0,1); o.matrixWorldNeedsUpdate=true; }); }
   overlay(){
     this.ghosts=[0,1,2,3].map(i=>{
-      const solid=new T.MeshStandardMaterial({transparent:true,opacity:0.7,roughness:0.8,toneMapped:false}),veil=new T.MeshBasicMaterial({transparent:true,opacity:0.22,depthTest:false,depthWrite:false,toneMapped:false}),make=i<2?makeHand:makeFoot,side=i%2?1:-1,g=new T.Group(),a=make(side,solid),b=make(side,veil); if (i<2){ a.curl([0.3,0.3,0.3,0.3]); b.curl([0.3,0.3,0.3,0.3]); }
+      const solid=new T.MeshStandardMaterial({transparent:true,opacity:0.7,roughness:0.8,toneMapped:false}),veil=new T.MeshBasicMaterial({transparent:true,opacity:0.22,depthTest:false,depthWrite:false,toneMapped:false}),make=i<2?makeHand:makeFoot,side=i%2?1:-1,g=new T.Group(),a=make(side,solid),b=make(side,veil); 
       g.add(a,b); g.traverse(o=>{ o.castShadow=o.receiveShadow=false; o.renderOrder=5; }); g.matrixAutoUpdate=false; this.scene.add(g); const m=new T.Mesh(new T.CylinderGeometry(0.0045,0.0045,1,8),new T.MeshBasicMaterial({transparent:true,opacity:0.95,depthTest:false,toneMapped:false})); m.renderOrder=6; m.matrixAutoUpdate=false; this.scene.add(m); return {g,solid,veil,rod:m};
     });
     this.arrows=Array.from({length:16},()=>{ const m=new T.Mesh(new T.CylinderGeometry(0.004,0.016,1,8),new T.MeshBasicMaterial({color:0xffd23c,depthTest:false,transparent:true,opacity:0.95,toneMapped:false})); m.renderOrder=8; m.matrixAutoUpdate=false; this.scene.add(m); return m; });
     const ball=(r,c)=>{ const m=new T.Mesh(new T.SphereGeometry(r,14,10),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true,opacity:0.9,toneMapped:false})); m.renderOrder=9; this.scene.add(m); return m; }; this.com=ball(0.035,0xffffff); this.goal=ball(0.022,0x49d17c);
     this.rings=[0,1].map(()=>{ const m=new T.Mesh(new T.TorusGeometry(0.052,0.0035,8,28),new T.MeshBasicMaterial({color:0x8ff0c0,transparent:true,depthTest:false,toneMapped:false})); m.renderOrder=7; m.matrixAutoUpdate=false; this.scene.add(m); return m; }); this.grip=[0,0];
   }
+  fingers(b,l,i,dt){
+    const H=this.hands[i],g=l.grip,rest=H.hand.rest; if (!g){ H.goal=l.swing?rest.map(f=>f.map(a=>a*0.4)):rest; H.of=null; } else if (H.of!==g.p || b.t>H.next){
+      H.next=H.of===g.p?1e9:b.t+0.2; H.of=g.p; const s=l.side,T=b.tree,seg=g.k!==undefined&&b.strands.segs[g.k],a=seg&&b.strands.at(seg.a),axis=seg&&norm(sub(b.strands.at(seg.b),a));
+      H.goal=H.hand.wrap(q=>{ const p=T.at(l.end,[s*q[1]-s*0.018,q[2]-0.075,s*q[0]]); if (seg){ const d=sub(p,a); return len(mad(d,axis,-dot(d,axis)))-seg.r; } const h=b.soup.nearest(p,0.05); return h?(dot(sub(p,h.p),h.n)<0?-h.d:h.d):1; });
+    }
+    H.now=(H.now||rest).map((f,k)=>f.map((a,j)=>a+(H.goal[k][j]-a)*Math.min(1,dt*16))); H.hand.bend(H.now);
+  }
   rod(m,a,b){ const d=sub(b,a),l=len(d); m.visible=l>0.01; if (!m.visible){ return; } const y=norm(d),x=norm(cross(y,Math.abs(y[1])<0.95?up:[1,0,0])); m.matrix.makeBasis(V(x),V(d),V(cross(x,y))); m.matrix.setPosition(...lerp(a,b,0.5)); m.matrixWorldNeedsUpdate=true; }
   frame(b,dt){
     this.pose(b); const look=b.gaze(),turn=yaw=>forward(yaw); let eye=b.eye; this.shade.forEach(o=>{ o.visible=true; });
     if (this.third){ const side=mad(mad(mul(look,-2.6),right(b.view.yaw),0.5),up,0.25),d=len(side),n=norm(side),h=this.world.soup.ray(eye,n,d+0.2); eye=mad(eye,n,h?Math.max(0.2,h.d-0.2):d); }
     this.camera.position.set(...eye); this.camera.up.set(0,1,0); this.camera.lookAt(...add(eye,look)); this.dome.position.copy(this.camera.position); this.sun.position.set(...mad(b.c,this.sunDir,45)); this.sun.target.position.set(...b.c);
-    b.limbs.forEach((l,i)=>{ const o=this.ghosts[i],k=l.press!==null?b.ghost(l):l.cmd?l.cmd.to:l.swing?l.swing.to:null,on=l.press!==null||l.cmd; o.g.visible=!!k&&!k.none; o.rod.visible=false; if (!o.g.visible){ return; } seat(o.g,k.p,k.n,l.hand?b.armward(l,k.p):k.fwd); const c=k.q>0.65?0x8ff0c0:k.q>0.32?0xffd75e:k.q>0?0xff7a4d:0xb9c4cc; o.solid.color.set(c); o.solid.emissive.set(c).multiplyScalar(0.45); o.veil.color.set(c); o.solid.opacity=on?0.8:0.25; o.veil.opacity=on?0.22:0.08; o.rod.material.color.set(c); if (l.press!==null){ this.rod(o.rod,l.at,mad(k.p,k.n,0.03)); } });
-    b.hands.forEach((l,i)=>{ const held=!!l.grip&&!l.offer,m=this.rings[i]; m.visible=held; this.grip[i]+=((l.grip?1:0)-this.grip[i])*Math.min(1,dt*14); this.hands[i].hand.curl([1,1,1,1].map(()=>0.25+0.6*this.grip[i]*(l.mat==='rope'||l.mat==='bark'||l.mat==='tuft'?1.3:0.5))); if (held){ const z=l.n,x=norm(cross(Math.abs(z[1])<0.9?up:[1,0,0],z)); m.matrix.makeBasis(V(x),V(cross(z,x)),V(z)); m.matrix.setPosition(...mad(b.spot(l.grip),l.n,0.012)); m.matrixWorldNeedsUpdate=true; m.material.color.set(l.q>0.6?0x8ff0c0:l.q>0.3?0xffd75e:0xff7a4d); } this.hands[i].cuff.material.emissive.setRGB(0.10*this.grip[i],0.62*this.grip[i],0.34*this.grip[i]); });
+    b.limbs.forEach((l,i)=>{ const o=this.ghosts[i],k=l.press!==null?b.ghost(l):l.cmd?l.cmd.to:l.swing?l.swing.to:null,on=l.press!==null||l.cmd; o.g.visible=!!k&&!k.none; o.rod.visible=false; if (!o.g.visible){ return; } seat(o.g,k.p,k.n,l.hand?k.f:k.fwd); const c=k.q>0.65?0x8ff0c0:k.q>0.32?0xffd75e:k.q>0?0xff7a4d:0xb9c4cc; o.solid.color.set(c); o.solid.emissive.set(c).multiplyScalar(0.45); o.veil.color.set(c); o.solid.opacity=on?0.8:0.25; o.veil.opacity=on?0.22:0.08; o.rod.material.color.set(c); if (l.press!==null){ this.rod(o.rod,l.at,mad(k.p,k.n,0.03)); } });
+    b.hands.forEach((l,i)=>{ const held=!!l.grip&&!l.offer,m=this.rings[i]; m.visible=held; this.grip[i]+=((l.grip?1:0)-this.grip[i])*Math.min(1,dt*14); this.fingers(b,l,i,dt); if (held){ const z=l.n,x=norm(cross(Math.abs(z[1])<0.9?up:[1,0,0],z)); m.matrix.makeBasis(V(x),V(cross(z,x)),V(z)); m.matrix.setPosition(...mad(b.spot(l.grip),l.n,0.012)); m.matrixWorldNeedsUpdate=true; m.material.color.set(l.q>0.6?0x8ff0c0:l.q>0.3?0xffd75e:0xff7a4d); } this.hands[i].cuff.material.emissive.setRGB(0.10*this.grip[i],0.62*this.grip[i],0.34*this.grip[i]); });
     const live=new Set(b.strands.live); for (const o of this.wood){ if (live.has(o.s)){ this.cord(o); } } this.lawn.frame(b,live);
     this.banners.forEach((m,i)=>{ const on=this.world.rests[i]===b.restAt; m.material.color.set(on?0xc8321e:0x8d8778); const p=m.geometry.attributes.position; if (on || !m.still){ for (let k=0;k<p.count;k++){ p.setZ(k,(on?0.05:0.015)*Math.sin(p.getX(k)*14-b.t*(on?5:1))*p.getX(k)*4); } p.needsUpdate=true; m.still=!on; } });
     this.com.visible=this.goal.visible=this.physics; this.arrows.forEach(a=>{ a.visible=false; });

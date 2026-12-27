@@ -28,6 +28,9 @@ You need a desktop browser, a keyboard and a mouse.
 - The gap between two bodies is a barrier that hardens as the gap closes. Every motion is cut before the first touch, so two bodies are never inside each other.
 - Before a limb moves, its path is chosen together with the angle of its knee or elbow, so that the whole limb is free along the way.
 - Ropes, branches and tufts of grass are one thing: a chain of points with weight and stiffness. A hand holds a place on the chain, and the pull goes both ways.
+- A hold is a place on the surface, the direction of the palm and the direction of the fingers. The arm is solved for every possible hold near the target, and the least strained hold wins.
+- A hand that holds measures the strain of its hold. When the hold gets strained, the hand opens, moves to the best hold near it and closes again. The more weight the feet carry, the sooner this happens.
+- The fingers bend until they touch what is held.
 - Every support carries by how much its surface faces up. A hand flat on the ground carries like a foot, so crawling over an edge needs no rule of its own.
 
 ## Files
