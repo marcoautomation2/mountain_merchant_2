@@ -29,6 +29,7 @@ You need a desktop browser, a keyboard and a mouse.
 - The gap between two bodies is a barrier that hardens as the gap closes. Every motion is cut before the first touch, so two bodies are never inside each other.
 - Muscles are paid from an energy tank. Only a command, or a turn of the view, fills the tank, with a finite amount for a finite time. When the tank is empty the motion of a step is scaled down until the energy of the body (motion plus height) does not grow. No motion at all is always allowed by contacts and joints, so scaling never pushes two bodies together. Without commands the body comes to rest, whatever the rules that choose steps and postures ask for; only gravity can still move it, downward.
 - The view belongs to the body: it stays inside what neck and spine can reach. When the body turns away from the view, the head comes along.
+- A step stops by itself: unless another key is waiting, the body never goes faster than the landing foot can stop. A step made to avoid a fall only brakes.
 - Before a limb moves, its path is chosen together with the angle of its knee or elbow, so that the whole limb is free along the way.
 - Ropes, branches and tufts of grass are one thing: a chain of points with weight and stiffness. A hand holds a place on the chain, and the pull goes both ways.
 - A hold is a place on the surface, the direction of the palm and the direction of the fingers. The arm is solved for every possible hold near the target, and the least strained hold wins.
