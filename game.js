@@ -29,7 +29,7 @@ const recall=async()=>{ let s; try{ s=await read($('state').value); } catch{ $('
 $('copy').onclick=copy; $('recall').onclick=recall;
 document.addEventListener('pointerlockchange',()=>{ const now=!!document.pointerLockElement; if (locked && !now && playing){ pause(); } locked=now; });
 let told=0;
-const turn=(dx,dy,k)=>{ if (Math.abs(dx)>2 && b.atLimit(-dx) && told<3 && b.t>noteTill+6){ told++; say('Move a foot to turn further'); } b.view.yaw-=Math.max(-0.5,Math.min(0.5,dx*k)); b.view.pitch=Math.max(-1.5,Math.min(1.4,b.view.pitch-dy*k)); };
+const turn=(dx,dy,k)=>{ const free=b.watch(b.view.yaw-Math.max(-0.5,Math.min(0.5,dx*k)),b.view.pitch-dy*k); if (!free && told<3 && b.t>noteTill+6){ told++; say('Move a foot to turn further'); } };
 let finger=null;
 canvas.addEventListener('mousemove',e=>{ if (playing){ turn(e.movementX,e.movementY,0.0021); } });
 canvas.addEventListener('mousedown',e=>{ e.preventDefault(); if (!playing){ return; } if (!locked && !refused){ capture(); return; } if (e.button in buttons){ record.act('press',buttons[e.button]); } });

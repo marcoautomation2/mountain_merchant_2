@@ -14,7 +14,7 @@ You need a desktop browser, a keyboard and a mouse.
 - Hold, look at the place to reach, release. A short press goes back, a long press goes far ahead.
 - To walk, alternate `A` and `D` at a steady pace: a third of a second each is a brisk walk, slower presses walk slower. Presses under a fifth of a second walk backward.
 - Rock with an edge, trunks, branches, thick grass and ropes can be held.
-- Both feet together: hold briefly to lower the stance, hold for about a second and a half to sit down, tap to stand up, tap while standing to jump.
+- Both feet together: hold briefly to lower the stance, hold for about a second to sit down, tap to stand up, tap while standing to jump.
 - After a fall the body stays down, sitting or lying, until both feet are tapped. On the floor each key moves one limb: look at the place, even behind you, and place hands and feet one at a time. With both hands on the ground, hold both mouse buttons to drag the body towards the hands.
 - Both hands holding: hold both mouse buttons to pull the body up to the hands, tap to let go.
 - On a steep wall a foot can press on bare rock while a hand holds.
@@ -28,6 +28,7 @@ You need a desktop browser, a keyboard and a mouse.
 - One system of equations gives the next velocity. Contacts, friction, joint limits, muscles, grips, ropes and plants are rows of that system, solved together.
 - The gap between two bodies is a barrier that hardens as the gap closes. Every motion is cut before the first touch, so two bodies are never inside each other.
 - Muscles are paid from an energy tank. Only a command, or a turn of the view, fills the tank, with a finite amount for a finite time. When the tank is empty the motion of a step is scaled down until the energy of the body (motion plus height) does not grow. No motion at all is always allowed by contacts and joints, so scaling never pushes two bodies together. Without commands the body comes to rest, whatever the rules that choose steps and postures ask for; only gravity can still move it, downward.
+- The view belongs to the body: it stays inside what neck and spine can reach. When the body turns away from the view, the head comes along.
 - Before a limb moves, its path is chosen together with the angle of its knee or elbow, so that the whole limb is free along the way.
 - Ropes, branches and tufts of grass are one thing: a chain of points with weight and stiffness. A hand holds a place on the chain, and the pull goes both ways.
 - A hold is a place on the surface, the direction of the palm and the direction of the fingers. The arm is solved for every possible hold near the target, and the least strained hold wins.
