@@ -1,4 +1,4 @@
-import {add,sub,mul,mad,dot,cross,len,dist,norm,lerp,flat,mix,clamp,smooth,up,forward,right,noise} from './vec.js';
+import {add,sub,mul,mad,dot,cross,len,norm,lerp,flat,mix,clamp,up,forward,right,noise} from './vec.js';
 import {links,part,size,limbs as chains} from './tree.js';
 import {Lawn} from './lawn.js';
 export const lensShift=0.36;

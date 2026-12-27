@@ -2,7 +2,7 @@ import {add,mad,mul,norm,dist,random,noise,forward,right} from './vec.js';
 import {Soup} from './soup.js';
 import {Strands} from './strands.js';
 import {palette,shade,bench,log,tree,pole} from './props.js';
-import {profile,stones,boulders,holds,wall,scramble,traverse,bridge,meadow,rubble,trunk,hanging,slung,rail,gibbet} from './obstacles.js';
+import {profile,stones,boulders,holds,wall,scramble,traverse,bridge,meadow,rubble,trunk,slung,rail,gibbet} from './obstacles.js';
 const degrees=Math.PI/180,high=60,rim=12,flatPart=(s,y,w=1.5,mat='dirt')=>({s,y,w,rough:0.03,mat});
 const slope=(rise,run,w,mat,rough)=>[[flatPart(0,0),flatPart(1.6,0,w),{s:1.7,y:0.05,w,rough,mat},{s:1.7+run,y:rise,w,rough,mat},flatPart(1.8+run,rise,w),flatPart(5+run,rise,1.6)]];
 const cliff=(...tops)=>{ const keys=[flatPart(0,0),flatPart(2.5,0,1.6),flatPart(2.51,0.02,1.6,'stone')]; let y=0; for (const [i,h] of tops.entries()){ const s=2.76+i*1.25; y+=h; keys.push(flatPart(s,y,1.6,'stone'),flatPart(s+(i<tops.length-1?0.99:0.8),y+0.02,1.6,'stone')); if (i<tops.length-1){ keys.push(flatPart(s+1,y+0.03,1.6,'stone')); } } keys.push(flatPart(keys.at(-1).s+0.4,y+0.05),flatPart(keys.at(-1).s+3.4,y+0.05,1.6)); return [keys]; };
@@ -13,8 +13,8 @@ const courses=[
   {name:'Stepping stones',parts:[[flatPart(0,0),flatPart(2.4,0,1.5)],[flatPart(8.4,0),flatPart(11.6,0,1.6)]],build:f=>stones(f,2.75,9,f.y(0)-0.1)},
   {name:'Boulders',parts:[[flatPart(0,0),{s:2,y:0,w:1.2,rough:0.08,mat:'scree'},{s:11,y:0,w:1.2,rough:0.08,mat:'scree'},flatPart(11.6,0),flatPart(14.6,0,1.6)]],build:f=>boulders(f,2.2,16)},
   {name:'Narrow ledge',parts:[[flatPart(0,0),flatPart(1.8,0,1.2),ledge(2.4,0.3,38),ledge(9.4,0.26,42),flatPart(10,0,1.2),flatPart(13.2,0,1.6)]],build:f=>holds(f,2.3,9.7,[[3.4,5.4,1.02],[6.8,8.6,1.05]])},
-  {name:'Rope wall',both:true,parts:cliff(3.4),build:f=>hanging(f,f.wall+1.1,f.wall+0.1,f.y(0))},
-  {name:'Rope slope',both:true,parts:slope(5.2,4.6,1.5,'slab',0.05),build:f=>slung(f,6.7,0,2.2)},
+  {name:'Rope wall',both:true,parts:slope(3.2,1.9,1.5,'slab',0.05),build:f=>slung(f,4.3,0.3,1.6)},
+  {name:'Rope slope',both:true,parts:slope(5.2,4.6,1.5,'slab',0.05),build:f=>slung(f,6.9,0.3,1.6)},
   {name:'Rope bridge',parts:[[flatPart(0,0),flatPart(2.4,0,1.5)],[flatPart(7.6,0),flatPart(10.8,0,1.6)]],build:f=>{ beam(f,1.9,8.1); rail(f,2.1,7.9,0.55); rail(f,2.1,7.9,-0.55); }},
   {name:'Rope swing',parts:[[flatPart(0,0),flatPart(2.4,0,1.5)],[flatPart(3.6,0),flatPart(7,0,1.6)]],build:f=>gibbet(f,2.1,4.1,2.85)},
   {name:'Fallen trunk',parts:[[flatPart(0,0),flatPart(2.4,0,1.5)],[flatPart(7.6,0),flatPart(10.8,0,1.6)]],build:f=>bridge(f,1.9,8.1,f.y(0)+0.14)},

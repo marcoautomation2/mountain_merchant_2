@@ -40,7 +40,7 @@ export class Soup{
     for (let i=0;i<this.w*this.h;i++){ start[i+1]+=start[i]; }
     const fill=start.slice(); this.items=new Int32Array(start[this.w*this.h]);
     for (let t=0;t<n;t++){ if (this.solid[t]){ this.cells(t,k=>{ this.items[fill[k]++]=t; }); } }
-    this.start=start; this.seen=new Int32Array(n); this.stamp=0; this.edges();
+    this.start=start; this.seen=new Int32Array(n); this.stamp=0; this.found=new Int32Array(n); this.held=[]; this.edges();
     return this;
   }
   edges(){
@@ -58,6 +58,10 @@ export class Soup{
     const c=this.cell,a=Math.max(0,Math.floor((x0-this.x0)/c)),b=Math.min(this.w-1,Math.floor((x1-this.x0)/c)),e=Math.max(0,Math.floor((z0-this.z0)/c)),f=Math.min(this.h-1,Math.floor((z1-this.z0)/c)),{low,high,seen,items,start}=this,stamp=++this.stamp; let n=0;
     for (let z=e;z<=f;z++){ for (let x=a;x<=b;x++){ const k=z*this.w+x; for (let i=start[k];i<start[k+1];i++){ const t=items[i],j=t*3; if (low[j+1]>y1||high[j+1]<y0||low[j]>x1||high[j]<x0||low[j+2]>z1||high[j+2]<z0||seen[t]===stamp){ continue; } seen[t]=stamp; out[n++]=t; } } }
     return n;
+  }
+  close(k,x0,y0,z0,x1,y1,z1){
+    const h=this.held[k]??={x0:1,x1:0,y0:0,y1:0,z0:0,z1:0,list:new Int32Array(65)}; if (x0>=h.x0&&x1<=h.x1&&y0>=h.y0&&y1<=h.y1&&z0>=h.z0&&z1<=h.z1){ return h.list; }
+    const m=k<1000?0.06:0.04,n=this.gather(h.x0=x0-m,h.y0=y0-m,h.z0=z0-m,h.x1=x1+m,h.y1=y1+m,h.z1=z1+m,this.found); if (n>=h.list.length){ h.list=new Int32Array(n*2); } for (let i=0;i<n;i++){ h.list[i+1]=this.found[i]; } h.list.subarray(1,n+1).sort(); h.list[0]=n; return h.list;
   }
   corners(t){ const p=this.pos,i=t*9; return [[p[i],p[i+1],p[i+2]],[p[i+3],p[i+4],p[i+5]],[p[i+6],p[i+7],p[i+8]]]; }
   n(t){ const n=this.normal,i=t*3; return [n[i],n[i+1],n[i+2]]; }

@@ -1,8 +1,8 @@
 import {makeSky} from './sky.js';
 import {Record,read,show} from './record.js';
-import {Merchant,tune,names} from './merchant.js';
+import {Merchant,tune} from './merchant.js';
 import {View} from './view.js';
-import {sub,mad,norm,len,dist,flat,forward} from './vec.js';
+import {mad,len,dist,forward} from './vec.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),view=new View(canvas),maps={sky:{name:'Sky platform',make:makeSky}};
 let world,b,record;
 let playing=false,slow=1,fade=0,returned=false,note='',noteTill=0,locked=false;

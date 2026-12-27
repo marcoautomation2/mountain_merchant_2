@@ -1,4 +1,4 @@
-import {mul,mad,mix,clamp} from './vec.js';
+import {mad,mix,clamp} from './vec.js';
 import {rock,pole,tree,rope,post} from './props.js';
 const degrees=Math.PI/180;
 export const profile=keys=>s=>{
@@ -46,7 +46,6 @@ export const bridge=({ground,put,kit:{soup}},s0,s1,y)=>{
 export const meadow=(f,s0,s1,w)=>{ const {rnd}=f.kit; for (let s=s0;s<s1;s+=0.3){ for (let k=0;k<2;k++){ tuft(f,s+rnd()*0.2,(rnd()*2-1)*w,0.08+rnd()*0.06); } } };
 export const rubble=({ground,kit:{soup,rnd,seeds}},s0,s1,w)=>{ for (let s=s0;s<s1;s+=0.13){ const r=0.07+rnd()*rnd()*0.26,c=ground(s,(rnd()*2-1)*w); rock(soup,[c[0],c[1]-r*0.03,c[2]],[r*(1+rnd()*0.5),r*0.7,r],seeds.next++); } };
 export const trunk=({ground,kit:{soup}},s,x,r,h=7)=>{ const c=ground(s,x); pole(soup,mad(c,[0,1,0],-0.5),mad(c,[0,1,0],h),r,r*0.85,'bark',brown,11); };
-export const hanging=({put,y,kit:{soup}},s,edge,foot)=>{ const top=y(s),a=put(s,0.55,top-0.3),b=put(s,0.55,top+1.15),c=put(edge-0.3,0,top+1.05); post(soup,a,b,0.07); post(soup,put(s,-0.55,top-0.3),put(s,-0.55,top+1.15),0.07); post(soup,put(s,0.62,top+1.1),put(s,-0.62,top+1.1),0.05); post(soup,put(s+0.1,0,top+1.18),c,0.045); rope(soup,mad(c,[0,1,0],-0.05),[c[0],foot+0.25,c[2]]); };
 export const slung=({put,y,kit:{soup}},s,x,from)=>{ const top=y(s),a=put(s,x,top+0.75); post(soup,put(s,x,top-0.3),put(s,x,top+0.85),0.06); rope(soup,a,put(from,x,y(from)+0.2)); };
 export const rail=({put,y,kit:{soup}},s0,s1,x,h=0.95)=>{ for (const s of [s0,s1]){ const g=y(s); post(soup,put(s,x,g-0.3),put(s,x,g+h+0.1),0.05); } rope(soup,put(s0,x,y(s0)+h),put(s1,x,y(s1)+h),1.012,[true,true]); };
 export const gibbet=({put,y,kit:{soup}},s0,s1,s,h=4.2)=>{ const g=y(s0); for (const k of [s0,s1]){ post(soup,put(k,1.15,g-0.3),put(k,1.15,g+h),0.08); } post(soup,put(s0-0.15,1.15,g+h),put(s1+0.15,1.15,g+h),0.07); post(soup,put(s,1.3,g+h),put(s,-0.25,g+h+0.05),0.06); rope(soup,put(s,-0.1,g+h-0.03),put(s,-0.1,g+0.35)); };

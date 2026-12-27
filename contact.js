@@ -1,7 +1,9 @@
 const w=new Float64Array(3);
 export class Touch{
-  constructor(){ this.n=0; this.list=[]; this.min=1; this.soft=0; this.low=new Float64Array(5000).fill(1); this.found=new Int32Array(20000); }
+  constructor(){ this.n=0; this.list=[]; this.min=1; this.soft=0; this.low=new Float64Array(5000).fill(1); }
   clear(){ this.n=0; this.min=1; this.low.fill(1); }
+  mark(){ this.kept=this.n; this.least=this.min; this.first=this.worst; }
+  back(){ this.n=this.kept; this.min=this.least; this.worst=this.first; this.low.fill(1); }
   add(d,cap,s,other,so,nx,ny,nz,px,py,pz,mat,key,kind){
     if (kind===2){ if (d<this.low[cap]){ this.low[cap]=d; } } else if (d+(kind===3?this.soft:0)<this.min){ this.min=d+(kind===3?this.soft:0); this.worst=[kind,cap,other]; }
     const c=this.list[this.n]??={}; this.n++; c.d=d; c.cap=cap; c.s=s; c.other=other; c.so=so; c.nx=nx; c.ny=ny; c.nz=nz; c.px=px; c.py=py; c.pz=pz; c.mat=mat; c.key=key; c.kind=kind;
@@ -30,8 +32,12 @@ export class Touch{
     }
   }
   world(soup,cap,E,o,r,reach,kind){
-    const m=r+reach,n=soup.gather(Math.min(E[o],E[o+3])-m,Math.min(E[o+1],E[o+4])-m,Math.min(E[o+2],E[o+5])-m,Math.max(E[o],E[o+3])+m,Math.max(E[o+1],E[o+4])+m,Math.max(E[o+2],E[o+5])+m,this.found);
-    for (let i=0;i<n;i++){ const t=this.found[i]; this.end(soup,t,cap,0,E[o],E[o+1],E[o+2],r,reach,kind); this.end(soup,t,cap,1,E[o+3],E[o+4],E[o+5],r,reach,kind); this.side(soup,t,cap,E,o,r,reach,kind); }
+    const m=r+reach,ax=E[o],ay=E[o+1],az=E[o+2],bx=E[o+3],by=E[o+4],bz=E[o+5],x0=Math.min(ax,bx)-m,y0=Math.min(ay,by)-m,z0=Math.min(az,bz)-m,x1=Math.max(ax,bx)+m,y1=Math.max(ay,by)+m,z1=Math.max(az,bz)+m,list=soup.close(kind*1000+cap,x0,y0,z0,x1,y1,z1),n=list[0],{low,high,normal:N,pos:P}=soup,far=m+1e-6;
+    for (let i=1;i<=n;i++){
+      const t=list[i],j=t*3; if (low[j+1]>y1||high[j+1]<y0||low[j]>x1||high[j]<x0||low[j+2]>z1||high[j+2]<z0){ continue; }
+      const k=t*9,x=N[j],y=N[j+1],z=N[j+2],w=x*P[k]+y*P[k+1]+z*P[k+2],a=ax*x+ay*y+az*z-w,b=bx*x+by*y+bz*z-w; if (a>far&&b>far||a<-far&&b<-far){ continue; }
+      this.end(soup,t,cap,0,ax,ay,az,r,reach,kind); this.end(soup,t,cap,1,bx,by,bz,r,reach,kind); this.side(soup,t,cap,E,o,r,reach,kind);
+    }
   }
   both(a,A,i,ra,b,B,j,rb,reach,kind){
     const R=ra+rb; if (pair(A[i],A[i+1],A[i+2],A[i+3],A[i+4],A[i+5],B[j],B[j+1],B[j+2],B[j+3],B[j+4],B[j+5])-R>reach){ return; } const s0=w[0],t0=w[1],all=w[2]<0.12?5:1;

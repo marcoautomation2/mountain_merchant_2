@@ -13,9 +13,10 @@ You need a desktop browser, a keyboard and a mouse.
 - Left and right mouse button: left arm and right arm.
 - Hold, look at the place to reach, release. A short press goes back, a long press goes far ahead.
 - To walk, alternate `A` and `D` at a steady pace: a third of a second each is a brisk walk, slower presses walk slower. Presses under a fifth of a second walk backward.
+- On steep ground use a slower rhythm: let each foot arrive before the next one leaves.
 - Rock with an edge, trunks, branches, thick grass and ropes can be held.
 - Both feet together: hold to go down, release to keep that height. Release at the bottom, after about a second, to sit down. Keep holding and the body goes up again until it stands. Tap to jump, higher from a lowered stance. When sitting or lying, press both to stand up.
-- After a fall the body stays down, sitting or lying, until both feet are pressed. On the floor each key moves one limb: look at the place, even behind you, and place hands and feet one at a time. With both hands on the ground, hold both mouse buttons to drag the body towards the hands.
+- After a fall the body stays down, sitting or lying, until both feet are pressed. On the floor each key moves one limb, and the limb then moves the body: placed far, it pulls the body towards it; placed near, it pushes the body away. On the back or sitting use the feet, on the belly use the hands.
 - To turn over from back to belly or from belly to back, look at the ground beside you and reach there with the arm of the other side.
 - Both hands holding: hold both mouse buttons to pull the body up to the hands, tap to let go.
 - On a steep wall a foot can press on bare rock while a hand holds.
@@ -38,8 +39,14 @@ You need a desktop browser, a keyboard and a mouse.
 - Ropes, branches and tufts of grass are one thing: a chain of points with weight and stiffness. A hand holds a place on the chain, and the pull goes both ways.
 - A hold is a place on the surface, the direction of the palm and the direction of the fingers. The arm is solved for every possible hold near the target, and the least strained hold wins.
 - A hand that holds measures the strain of its hold. When the hold gets strained, the hand opens, moves to the best hold near it and closes again. The more weight the feet carry, the sooner this happens.
+- A hand on its way to a hold keeps choosing how to close on it, so the palm arrives in the direction that is best at that moment. The place stays the one the player chose.
 - The fingers bend until they touch what is held.
 - A foot measures its strain too: a twisted or crossed foot steps to a natural place when the body is at rest.
+- There is one search for the posture. At every step the game looks for the pose of the whole body that best fits the places of the hands and feet, the room around it, the balance, the comfort of every joint and the view. The muscles follow that pose. The knees and the elbows turn out because that is where the room is.
+- When the hands carry the weight, they carry it from the chest: the chest rises first, the hips follow, and a leg gets room to come up over an edge.
+- A part of the body that rests on the ground stays where it is while only the view moves.
+- A hand or a foot that is on its way glides over what it touches, so it cannot trip the body. Only the feet that stand and the hands that hold have the full friction.
+- To stand up, the feet go under the weight, wherever the weight is, and the hands let go of the ground when a foot carries.
 - A foot swings clear of the ground and of the other leg. When the body moves ahead of its feet, a foot steps under it.
 - Every support carries by how much its surface faces up. A hand flat on the ground carries like a foot, so crawling over an edge needs no rule of its own.
 
@@ -51,6 +58,7 @@ You need a desktop browser, a keyboard and a mouse.
 - `contact.js`: closest points between capsules, triangles and strands.
 - `system.js`: the system of equations and its solver.
 - `strands.js`: ropes, branches and tufts of grass.
+- `ease.js`: the search for the posture.
 - `body.js`: one step of time.
 - `merchant.js`: what a command means: steps, reaches, holds, stance.
 - `obstacles.js`, `props.js`, `sky.js`: the obstacles and the platform.
