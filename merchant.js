@@ -32,9 +32,9 @@ export class Merchant extends Body{
   stepFor(l,t){
     const q=this.target(),P=add(this.pelvis,mul(limit(flat(this.v),1.8),0.3)),g=forward(this.view.yaw),ground=l.at,home=add(flat(P),mul(right(this.turnTo),l.side*0.11)),far=len(sub(flat(q.p),flat(P))),near=q.near&&far<1.15;
     const to=near?sub(flat(q.p),home):mul(g,1),d=near&&len(to)>0.12?norm(to):g,most=near?Math.max(0.12,len(to)):0.72,back=clamp(dot(sub(flat(ground),home),d),-0.6,0.5)-0.22,s=Math.min(back+tune.sweep*t,most),c=mad(home,d,s);
-    const rise=near?mix(ground[1],q.p[1],clamp(s/most,0,1)):ground[1]; return this.footing(l,c[0],c[2],clamp(rise,ground[1]-0.8,ground[1]+0.85),near?0.12:0.16,near);
+    const rise=near?mix(ground[1],q.p[1],clamp(s/most,0,1)):ground[1]; const y=clamp(rise,ground[1]-0.8,ground[1]+0.85); return this.footing(l,c[0],c[2],y,near?0.12:0.16)||this.footing(l,c[0],c[2],y,0.7);
   }
-  footing(l,x,z,y,wide=0.14,near=false){
+  footing(l,x,z,y,wide=0.14){
     const base=this.turnTo,travel=[x-l.at[0],0,z-l.at[2]]; let best=null,score=-9; const P=this.pelvis;
     for (const [i,j] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
       const px=x+i*wide/2,pz=z+j*wide/2,all=this.soup.supports(px,pz).filter(h=>h.n[1]>0.5 && h.y>P[1]-1.75 && h.y<P[1]+(this.sat?0.1:-0.1) && Math.abs(h.y-y)<0.75);
@@ -55,7 +55,7 @@ export class Merchant extends Body{
     const s=this.tree.joint(l.root),out=[]; for (const o of this.offers){ if (dist(o.p,c)<0.4){ return {p:o.p,n:norm(sub(s,o.p)),q:1,hold:true,offer:o}; } }
     const k=this.strands.nearest(c,wide+0.1); if (k){ const n=norm(onPlane(sub(s,k.p),k.along)); out.push({p:mad(k.p,n,k.r),n,q:firm[k.mat]??0.8,hold:true,k:k.k,t:k.t,mat:k.mat,far:k.d-0.12}); }
     for (const o of [[0,0,0],[0,0.1,0],[0,-0.1,0],mul(right(this.view.yaw),0.1),mul(right(this.view.yaw),-0.1)]){ const h=this.soup.nearest(add(c,o),wide); if (h && dot(sub(add(c,o),h.p),h.n)>-0.02){ out.push({p:h.p,n:h.n,q:(firm[h.mat]??0.4)*(h.mat==='stone'?0.45+0.55*smooth(0,0.4,h.n[1]):1),hold:true,mat:h.mat,far:dist(h.p,c)}); } }
-    let best=null,score=-1e9; for (const o of out){ const v=o.q-o.far*3-Math.max(0,dist(o.p,s)-reach)*4; if (v>score){ score=v; best=o; } } return best&&dist(best.p,s)<reach+0.45?best:{p:c,n:norm(sub(s,c)),q:0,hold:false};
+    let best=null,score=-1e9; for (const o of out){ const v=o.q-o.far*3-Math.max(0,dist(o.p,s)-reach)*4; if (v>score){ score=v; best=o; } } return best&&dist(best.p,s)<reach+0.18?best:{p:c,n:norm(sub(s,c)),q:0,hold:false};
   }
   think(dt){ this.bodily(dt); this.reflex(); for (const l of this.feet){ if (l.state==='planted' && l.load>60 && this.hands.some(h=>h.grip)){ l.spot={p:mad(l.at,l.n,-0.015),q:l.spot?.q||soleFrame(l.n,l.fwd)}; } } for (const l of this.hands){ if (l.grip){ this.regrip(l,dt); } } for (const l of this.limbs){ if (l.cmd){ this.launch(l); } if (l.swing){ this.swinging(l,dt); } } this.wish(dt); this.posture(dt); }
   bodily(dt){
