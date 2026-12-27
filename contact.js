@@ -1,3 +1,4 @@
+import {sub,cross} from './vec.js';
 const w=new Float64Array(3);
 export class Touch{
   constructor(){ this.n=0; this.list=[]; this.min=1; this.soft=0; this.low=new Float64Array(5000).fill(1); }
@@ -50,6 +51,10 @@ export class Touch{
 }
 const along=(E,o,x,y,z)=>{ const a=E[o+3]-E[o],b=E[o+4]-E[o+1],c=E[o+5]-E[o+2],k=((x-E[o])*a+(y-E[o+1])*b+(z-E[o+2])*c)/(a*a+b*b+c*c); return k<0?0:k>1?1:k; };
 export const share=w;
+export const clear=(a,b,c,d,gap)=>{
+  const e=sub(b,a),g=sub(d,c),w=sub(c,a),k=cross(e,g)[1],t=cross(w,g)[1]/k,u=cross(w,e)[1]/k;
+  return Math.max(0,gap-(t>=0&&t<=1&&u>=0&&u<=1?a[1]+e[1]*t-c[1]-g[1]*u:pair(...a,...b,...c,...d)));
+};
 export const pair=(ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz)=>{
   const ux=bx-ax,uy=by-ay,uz=bz-az,vx=dx-cx,vy=dy-cy,vz=dz-cz,rx=ax-cx,ry=ay-cy,rz=az-cz,a=ux*ux+uy*uy+uz*uz,e=vx*vx+vy*vy+vz*vz,f=vx*rx+vy*ry+vz*rz,c=ux*rx+uy*ry+uz*rz,b=ux*vx+uy*vy+uz*vz,den=a*e-b*b;
   let s=den>1e-12*a*e?(b*f-c*e)/den:0.5; s=s<0?0:s>1?1:s; let t=(b*s+f)/e; if (t<0){ t=0; s=-c/a; } else if (t>1){ t=1; s=(b-c)/a; } s=s<0?0:s>1?1:s; w[0]=s; w[1]=t; w[2]=den/(a*e);
