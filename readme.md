@@ -16,7 +16,7 @@ You need a desktop browser, a keyboard and a mouse.
 - On steep ground use a slower rhythm: let each foot arrive before the next one leaves.
 - A hand can hold everything it reaches, also plain ground. It keeps the hold until its button is tapped.
 - Both feet together: hold to go down, release to keep that height. Release at the bottom, after about a second, to sit down. Keep holding and the body goes up again until it stands. Tap to jump, higher from a lowered stance. When sitting or lying, press both to stand up.
-- After a fall the body stays down, sitting or lying, until both feet are pressed. On the floor each key moves one limb, and the body follows the limb. Lying on the back or on the belly, the body crawls forward, back, left and right. To rest, look ahead and give each hand a short press: the hands land behind the hips and the back comes down.
+- After a fall the body stays down, sitting or lying, until both feet are pressed. On the floor each key moves one limb, and the body follows the limb. Lying on the back or on the belly, the body crawls forward, back, left and right. To lie down and rest, sit, look back at the ground behind and put a hand there, then the other hand.
 - To turn over from back to belly or from belly to back, look at the ground beside you and reach there with the arm of the other side.
 - Both hands holding: hold both mouse buttons to pull the body up to the hands, tap to let go.
 - On a steep wall a foot can press on bare rock while a hand holds. Look at a foothold below the hips and the foot goes there. With the face close to the wall, look up or down and hold the key longer to send the foot further along the wall. Look straight down to lower a foot as far as it reaches.
@@ -42,8 +42,10 @@ You need a desktop browser, a keyboard and a mouse.
 - The strength of a hold comes from the material and from the shape felt around the palm: surfaces that face the pull make it strong. A hand pulled harder than that slides, and its hold moves along.
 - No rule opens a hand. Its button does, or a pull that drags it off the surface.
 - When the wrist is strained and the other limbs can carry the body, the hand turns and slides in place to a better hold, without letting go.
-- On the floor the body has one place and one orientation. A hand or a foot that lands gives both a new end and a fixed time to get there. Between two commands they stay fixed.
-- A foot moves the hips. A hand moves the shoulders: the back leans first, as far as the backpack allows, and the body slides only by what is left. Leaning is measured from the ground under the body, on any slope.
+- On the floor the muscles work only while a command is carried out. Then the body relaxes: gravity and the ground decide where it comes to rest. Only the back keeps a small limited strength, enough to sit upright and not enough to hold a leaning body.
+- A hand or a foot that lands on the floor gives the body a new end and a fixed time to get there. A new command adds to the motion under way.
+- The backpack hangs from the shoulders. It swings, and it moves away when the body lies on it.
+- A foot moves the hips. A hand moves the shoulders: a sitting body leans and the hips stay, a body lying flat slides. Leaning is measured from the ground under the body, on any slope.
 - The ghost of a hand on the floor starts behind the hips and goes along the ground to the place in view.
 - The legs of a sitting body stay where they are while the head and the trunk turn to look.
 - A hand on its way to a hold keeps choosing how to close on it, so the palm arrives in the direction that is best at that moment. The place stays the one the player chose.

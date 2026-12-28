@@ -34,7 +34,7 @@ export class Ease{
     for (const [i,w] of [[0,1],[part.chest,0.5]]){ this.align(i,-1,toward(T.dir(i,up),ask.up||up),E.upright*w*ask.upright); } this.align(part.head,-1,add(toward(T.dir(part.head,[0,0,-1]),ask.gaze),mul(ask.gaze,dot(cross(T.dir(part.head,up),up),ask.gaze))),E.gaze);
   }
   round(ask,soup){
-    const {tree:T,A,b,touch,u}=this,E=T.ends; A.fill(0); b.fill(0); for (let i=0;i<nd;i++){ A[i*nd+i]=damp[i]; }
+    const {tree:T,A,b,touch,u}=this,E=T.ends; A.fill(0); b.fill(0); T.rel[part.pack]=ask.from.rel[part.pack].slice(); T.place(); for (let i=0;i<nd;i++){ A[i*nd+i]=damp[i]; }
     links.forEach((l,i)=>{ const w=weight[i]; if (!w){ return; } const want=ask.pose[i]; if (l.hinge){ A[l.dof*nd+l.dof]+=w; b[l.dof]+=w*clamp(want-T.angle[i],-0.5,0.5); } else { const e=limit(quat.turn(T.world[l.parent],quat.log(quat.mul(want,quat.back(T.rel[i])))),0.5); for (let a=0;a<3;a++){ A[(l.dof+a)*nd+l.dof+a]+=w; b[l.dof+a]+=w*e[a]; } } });
     links.forEach((l,i)=>{
       if (l.hinge){ const a=T.angle[i]; for (const [gap,k] of [[a-l.range[0],1],[l.range[1]-a,-1]]){ if (gap<0.12){ A[l.dof*nd+l.dof]+=ease.limit; b[l.dof]+=ease.limit*k*(0.12-gap); } } return; } if (!l.ball){ return; }

@@ -17,7 +17,7 @@ export const links=[
   {name:'chest',parent:1,at:[0,0.17,0],mass:16,com:[0,0.11,0],gyr:0.15,caps:[[[-0.07,0.09,0],[0.07,0.09,0],0.115]],cones:[cone([0,0,1],52),cone([0,0,-1],66),cone([1,0,0],64),cone([-1,0,0],64),cone([0,1,0],112)],twist:[-0.5,0.5],rest:3},
   {name:'head',parent:2,at:[0,0.25,0],mass:5,com:[0,0.1,-0.02],gyr:0.09,caps:[[[0,0.12,-0.01],[0,0.17,-0.02],0.098],[[-0.012,0.15,-0.075],[0.012,0.15,-0.075],0.064]],cones:[cone([0,0,1],32),cone([0,0,-1],30),cone([1,0,0],52),cone([-1,0,0],52),cone([0,1,0],116)],twist:[-1.3,1.3],rest:1},
   ...arm(-1),...arm(1),...leg(-1),...leg(1),
-  {name:'pack',parent:2,weld:true,at:[0,0,0],mass:12,com:[0,0.06,0.25],gyr:0.18,caps:[[[-0.09,-0.1,0.24],[-0.09,0.22,0.24],0.095],[[0.09,-0.1,0.24],[0.09,0.22,0.24],0.095]]},
+  {name:'pack',parent:2,at:[0,0.2,0.12],mass:12,com:[0,-0.14,0.13],gyr:0.18,caps:[[[-0.09,-0.3,0.12],[-0.09,0.02,0.12],0.095],[[0.09,-0.3,0.12],[0.09,0.02,0.12],0.095]],cones:[cone([0,0,-1],87),cone([0,0,-1],75,[0,0,1])],twist:[-0.6,0.6],rest:0.1},
 ];
 links.forEach((l,i)=>{ l.parent??=i-1; l.more??=[0,0]; l.free=i===0; l.ball=!l.free && !l.hinge && !l.weld; });
 const count=links.length; let nd=0; for (const l of links){ l.dof=nd; l.n=l.free?6:l.ball?3:l.hinge?1:0; nd+=l.n; }
