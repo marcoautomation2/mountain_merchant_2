@@ -43,6 +43,9 @@ You need a desktop browser, a keyboard and a mouse.
 - No rule opens a hand. Its button does, or a pull that drags it off the surface.
 - When the wrist is strained and the other limbs can carry the body, the hand turns and slides in place to a better hold, without letting go.
 - On the floor the muscles work only while a command is carried out. Then the body relaxes: gravity and the ground decide where it comes to rest. Only the back keeps a small limited strength, enough to sit upright and not enough to hold a leaning body.
+- On the floor a command wakes the trunk and the commanded limb. The other limbs stay relaxed.
+- A hand passes over the legs, never under them. The path of the hand is checked along its whole length.
+- When a hand turns the body over, the turn lasts in proportion to the movement of the hand.
 - A hand or a foot that lands on the floor gives the body a new end and a fixed time to get there. A new command adds to the motion under way.
 - The backpack hangs from the shoulders. It swings, and it moves away when the body lies on it.
 - A foot moves the hips. A hand moves the shoulders: a sitting body leans and the hips stay, a body lying flat slides. Leaning is measured from the ground under the body, on any slope.
